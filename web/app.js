@@ -257,7 +257,21 @@ function switchTab(tab) {
     // Trigger window resize for Plotly responsiveness
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
-    }, 80);
+      const chartIds = [
+        'chart-orders-trend',
+        'chart-revenue-city',
+        'chart-delivery-sat',
+        'chart-persona-dist',
+        'chart-churn-persona',
+        'chart-category-rev'
+      ];
+      chartIds.forEach(id => {
+        const container = document.getElementById(id);
+        if (container && container.data && typeof Plotly !== 'undefined') {
+          Plotly.Plots.resize(container);
+        }
+      });
+    }, 100);
   } else {
     if (tabChat) { tabChat.classList.add('active'); tabChat.setAttribute('aria-selected', 'true'); }
     if (tabDash) { tabDash.classList.remove('active'); tabDash.setAttribute('aria-selected', 'false'); }
@@ -1273,9 +1287,24 @@ function setupEventListeners() {
   on(sidebarBackdrop, 'click', () => toggleMobileDrawer(false));
   on(mobileThemeBtn, 'click', toggleTheme);
 
-  // Tab Navigation in Left Sidebar
+  // Tab Navigation in Left Sidebar & Mobile Segmented Bar
   on(elements.tabDashboardBtn, 'click', () => switchTab('dashboard'));
   on(elements.tabChatBtn, 'click', () => switchTab('chat'));
+
+  document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+    on(btn, 'click', (e) => {
+      e.preventDefault();
+      const tab = btn.getAttribute('data-tab');
+      if (tab) switchTab(tab);
+    });
+  });
+
+  // Mobile Orientation Change Handler
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 200);
+  });
 
   // Role Selector in Left Sidebar
   on(elements.roleSelect, 'change', (e) => {
