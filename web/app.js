@@ -1103,17 +1103,18 @@ async function sendChatMessage(query) {
           scrollChatToBottom();
         }
       }
+    } // End of while (true)
 
-      if (!isStreamActive && !msgEl) {
-        elements.chatThinkingIndicator.style.display = 'none';
-        appendAssistantMessage({
-          type: 'text',
-          content: 'AI Assistant received your inquiry. Please verify that `GROQ_API_KEY` is configured in Render Environment Variables.',
-          follow_ups: ['Which customer persona has the highest churn risk, and why?']
-        });
-      }
+    if (!isStreamActive && !msgEl) {
+      if (elements.chatThinkingIndicator) elements.chatThinkingIndicator.style.display = 'none';
+      appendAssistantMessage({
+        type: 'text',
+        content: 'AI Assistant received your inquiry. Please verify that `GROQ_API_KEY` is configured in Render Environment Variables.',
+        follow_ups: ['Which customer persona has the highest churn risk, and why?']
+      });
+    }
 
-    } catch (err) {
+  } catch (err) {
       console.warn('Streaming error, falling back to standard API:', err);
       try {
         const res = await fetch('/api/chat', {
