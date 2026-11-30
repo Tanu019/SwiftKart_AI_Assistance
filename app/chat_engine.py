@@ -260,7 +260,10 @@ class DuckDBEngine:
         if any(p in q for p in ["total customers", "customer count", "how many customers", "active customers", "number of customers", "customer base"]):
             return "SELECT COUNT(DISTINCT customer_id) AS total_customers, COUNT(*) AS total_orders, ROUND(SUM(basket_value), 2) AS gross_revenue FROM orders;"
 
-        # 4. Top cities / revenue by city
+        # 4. Top cities / revenue by city / city AOV
+        if "city" in q and any(p in q for p in ["basket", "aov", "average order", "order value"]):
+            return "SELECT city, ROUND(AVG(basket_value), 2) AS avg_basket_value, ROUND(SUM(basket_value), 2) AS total_revenue, COUNT(*) AS total_orders FROM orders GROUP BY city ORDER BY avg_basket_value DESC LIMIT 5;"
+
         if any(p in q for p in ["top cities", "revenue by city", "city by revenue", "highest revenue city", "highest revenue cities", "city revenue", "city-by-city", "sales by city"]):
             return "SELECT city, ROUND(SUM(basket_value), 2) AS total_revenue, COUNT(*) AS orders, ROUND(AVG(basket_value), 2) AS aov FROM orders GROUP BY city ORDER BY total_revenue DESC LIMIT 5;"
 
