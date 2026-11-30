@@ -88,9 +88,9 @@ def get_datalake():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("[INIT] Initializing SwiftKart Datalake and AI Engine...")
+    print("[INIT] Initializing SwiftKart Datalake and AI Engine...", flush=True)
     get_datalake()
-    print("[READY] SwiftKart Backend is running on port 8000!")
+    print("[READY] SwiftKart Backend is running on http://127.0.0.1:8000!", flush=True)
     yield
 
 from fastapi.middleware.gzip import GZipMiddleware
@@ -389,5 +389,5 @@ if __name__ == "__main__":
     import uvicorn
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", 8000))
-    print(f"[LAUNCH] Starting server on {host}:{port}")
-    uvicorn.run("server:app", host=host, port=port, reload=False)
+    print(f"[LAUNCH] Starting server on http://{host}:{port}", flush=True)
+    uvicorn.run(app, host=host, port=port)

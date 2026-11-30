@@ -3,6 +3,7 @@ pandas
 pyarrow
 openpyxl
 duckdb
+groq
 llama-index-core
 llama-index-llms-openai-like
 httpx
