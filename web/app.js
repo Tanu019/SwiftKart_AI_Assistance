@@ -210,6 +210,19 @@ function toggleTheme() {
 }
 
 // -----------------------------------------------------------------------------
+// Mobile Drawer & Navigation Helpers
+// -----------------------------------------------------------------------------
+function toggleMobileDrawer(open) {
+  const sidebar = document.querySelector('.app-sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (!sidebar) return;
+  const shouldOpen = open !== undefined ? open : !sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', shouldOpen);
+  if (backdrop) backdrop.classList.toggle('open', shouldOpen);
+  document.body.classList.toggle('drawer-open', shouldOpen);
+}
+
+// -----------------------------------------------------------------------------
 // Tab Switching
 // -----------------------------------------------------------------------------
 function switchTab(tab) {
@@ -219,6 +232,21 @@ function switchTab(tab) {
   const viewDash = elements.viewDashboard || document.getElementById('view-dashboard');
   const viewChat = elements.viewChat || document.getElementById('view-chat');
 
+  // Synchronize Mobile Segmented Tab Bar
+  document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+    const isTarget = btn.getAttribute('data-tab') === tab;
+    btn.classList.toggle('active', isTarget);
+    btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+  });
+
+  // Close mobile drawer if open
+  toggleMobileDrawer(false);
+
+  // Smooth scroll to top of viewport
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const viewport = elements.mainViewport || document.querySelector('.app-main-viewport');
+  if (viewport) viewport.scrollTo({ top: 0, behavior: 'smooth' });
+
   if (tab === 'dashboard') {
     if (tabDash) { tabDash.classList.add('active'); tabDash.setAttribute('aria-selected', 'true'); }
     if (tabChat) { tabChat.classList.remove('active'); tabChat.setAttribute('aria-selected', 'false'); }
@@ -227,7 +255,9 @@ function switchTab(tab) {
     if (viewChat) viewChat.style.display = 'none';
 
     // Trigger window resize for Plotly responsiveness
-    window.dispatchEvent(new Event('resize'));
+    setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 80);
   } else {
     if (tabChat) { tabChat.classList.add('active'); tabChat.setAttribute('aria-selected', 'true'); }
     if (tabDash) { tabDash.classList.remove('active'); tabDash.setAttribute('aria-selected', 'false'); }
@@ -1225,6 +1255,17 @@ function downloadRecordsAsCsv(records, filename = 'swiftkart_data.csv') {
   // Theme Toggle
   on(elements.themeToggleBtn, 'click', toggleTheme);
 
+  // Mobile Topbar & Drawer Controls
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const sidebarCloseBtn = document.getElementById('sidebar-close-btn');
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  const mobileThemeBtn = document.getElementById('mobile-theme-btn');
+
+  on(mobileMenuBtn, 'click', () => toggleMobileDrawer(true));
+  on(sidebarCloseBtn, 'click', () => toggleMobileDrawer(false));
+  on(sidebarBackdrop, 'click', () => toggleMobileDrawer(false));
+  on(mobileThemeBtn, 'click', toggleTheme);
+
   // Tab Navigation in Left Sidebar
   on(elements.tabDashboardBtn, 'click', () => switchTab('dashboard'));
   on(elements.tabChatBtn, 'click', () => switchTab('chat'));
@@ -1234,6 +1275,7 @@ function downloadRecordsAsCsv(records, filename = 'swiftkart_data.csv') {
     state.role = e.target.value;
     updateActiveFilterChips();
     fetchAnalytics();
+    toggleMobileDrawer(false);
   });
 
   // Filter Selects
