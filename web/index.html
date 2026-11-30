@@ -12,7 +12,7 @@
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <!-- Marked.js for AI markdown rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="stylesheet" href="/static/style.css?v=3.0.0">
+  <link rel="stylesheet" href="/static/style.css?v=3.5.0">
 </head>
 <body>
   <div class="app-layout">
@@ -209,367 +209,353 @@
     <!-- ================= MAIN CONTENT VIEWPORT ================= -->
     <main class="app-main-viewport">
       
-      <!-- ================= DASHBOARD TAB ================= -->
+      <!-- ================= DASHBOARD TAB (GENUINE EDITORIAL STRUCTURAL REDESIGN) ================= -->
       <section id="view-dashboard" class="view-section active" role="tabpanel">
         
-        <!-- Top Command Center Header -->
-        <div class="dashboard-command-header">
-          <div class="command-header-left">
-            <h1 class="command-title">Executive Command Center</h1>
-            <p class="command-subtitle">Quick-Commerce Performance • DuckDB In-Memory Engine</p>
-          </div>
-          <div class="command-header-right">
-            <!-- Quick Preset Time Filter Pills -->
-            <div class="quick-preset-pills" id="quick-preset-pills">
-              <button class="preset-pill-btn active" data-filter="total">All Time (FY25)</button>
-              <button class="preset-pill-btn" data-filter="quarter" data-val="Q4 2025">Q4 2025</button>
-              <button class="preset-pill-btn" data-filter="quarter" data-val="Q3 2025">Q3 2025</button>
-              <button class="preset-pill-btn" data-filter="month" data-val="December 2025">Dec 2025</button>
+        <!-- ================= 1. EDITORIAL MASTHEAD & COMPACT CONTROL RIBBON ================= -->
+        <header class="editorial-masthead">
+          <div class="masthead-topline">
+            <div class="masthead-meta">
+              <span class="meta-tag">FINANCIAL DISPATCH</span>
+              <span class="meta-separator">•</span>
+              <span class="meta-source">DUCKDB IN-MEMORY DATALAKE</span>
+              <span class="meta-separator">•</span>
+              <span class="meta-records">100,000 TRANSACTIONS AUDITED</span>
             </div>
-            <!-- Export Summary Button -->
-            <button id="btn-export-kpis" class="btn-outline-action">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-              <span>Export KPI Summary</span>
-            </button>
+            <div class="masthead-actions">
+              <button id="btn-export-kpis" class="editorial-action-btn" title="Export current KPI ledger to CSV">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Export Ledger</span>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <!-- Global Filter Bar -->
-        <div class="filter-glass-dock">
-          <div class="filter-dock-header">
-            <div class="filter-title-group">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="21" x2="4" y2="14"/>
-                <line x1="4" y1="10" x2="4" y2="3"/>
-                <line x1="12" y1="21" x2="12" y2="12"/>
-                <line x1="12" y1="8" x2="12" y2="3"/>
-                <line x1="20" y1="21" x2="20" y2="16"/>
-                <line x1="20" y1="12" x2="20" y2="3"/>
-                <line x1="1" y1="14" x2="7" y2="14"/>
-                <line x1="9" y1="8" x2="15" y2="8"/>
-                <line x1="17" y1="16" x2="23" y2="16"/>
-              </svg>
-              <span class="filter-heading">Analytics Scope & Dimensions</span>
+          <div class="masthead-main">
+            <h1 class="masthead-headline">Executive Intelligence Ledger</h1>
+            <p class="masthead-dek">Cross-metro turnover ranking, customer cohort attrition dynamics, and high-frequency delivery SLA performance.</p>
+          </div>
+
+          <!-- Unobtrusive, Compact Single-Line Filter Ribbon -->
+          <div class="editorial-filter-ribbon">
+            <div class="filter-controls-group">
+              <div class="inline-filter-unit">
+                <label for="filter-city">Metro Region</label>
+                <div class="inline-select-shell">
+                  <select id="filter-city">
+                    <option value="All">All Metros</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="inline-filter-unit">
+                <label for="filter-persona">Cohort</label>
+                <div class="inline-select-shell">
+                  <select id="filter-persona">
+                    <option value="All">All Personas</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="inline-filter-unit">
+                <label for="filter-time-type">Dimension</label>
+                <div class="inline-select-shell">
+                  <select id="filter-time-type">
+                    <option value="Total">Total Overview</option>
+                    <option value="Month">Specific Month</option>
+                    <option value="Quarter">Specific Quarter</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="inline-filter-unit" id="month-select-container" style="display: none;">
+                <label for="filter-month">Month</label>
+                <div class="inline-select-shell">
+                  <select id="filter-month">
+                    <option value="All Months">All Months</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="inline-filter-unit" id="quarter-select-container" style="display: none;">
+                <label for="filter-quarter">Quarter</label>
+                <div class="inline-select-shell">
+                  <select id="filter-quarter">
+                    <option value="All Quarters">All Quarters</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            <button id="btn-reset-filters" class="btn-text-action">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+            <!-- Preset Period Toggles -->
+            <div class="preset-period-cluster" id="quick-preset-pills">
+              <button class="preset-pill-btn active" data-filter="total">FY25</button>
+              <button class="preset-pill-btn" data-filter="quarter" data-val="Q4 2025">Q4</button>
+              <button class="preset-pill-btn" data-filter="quarter" data-val="Q3 2025">Q3</button>
+              <button class="preset-pill-btn" data-filter="month" data-val="December 2025">Dec</button>
+            </div>
+
+            <button id="btn-reset-filters" class="editorial-reset-link" title="Reset all dimensions to default">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                 <path d="M3 3v5h5"/>
               </svg>
-              <span>Reset Filters</span>
+              <span>Reset</span>
             </button>
           </div>
 
-          <div class="filters-grid">
-            <div class="filter-item">
-              <label for="filter-city">City Region</label>
-              <select id="filter-city">
-                <option value="All">All Cities</option>
-              </select>
+          <!-- Active Dimension Badges -->
+          <div class="editorial-active-tags" id="active-filter-chips"></div>
+        </header>
+
+        <!-- ================= 2. COHESIVE EDITORIAL INTELLIGENCE DISPATCH (NOT 4 CARDS) ================= -->
+        <section class="editorial-briefing-dispatch">
+          <div class="dispatch-header">
+            <div class="dispatch-masthead-label">
+              <span class="dispatch-dot"></span>
+              <span class="dispatch-kicker">EXECUTIVE INTELLIGENCE DISPATCH</span>
+              <span class="dispatch-sep">|</span>
+              <span id="briefing-role-label" class="dispatch-role">Executive Briefing • Business Head</span>
             </div>
-
-            <div class="filter-item">
-              <label for="filter-persona">Customer Persona</label>
-              <select id="filter-persona">
-                <option value="All">All Personas</option>
-              </select>
-            </div>
-
-            <div class="filter-item">
-              <label for="filter-time-type">Time Dimension</label>
-              <select id="filter-time-type">
-                <option value="Total">Total Overview</option>
-                <option value="Month">Specific Month</option>
-                <option value="Quarter">Specific Quarter</option>
-              </select>
-            </div>
-
-            <div class="filter-item" id="month-select-container" style="display: none;">
-              <label for="filter-month">Selected Month</label>
-              <select id="filter-month">
-                <option value="All Months">All Months</option>
-              </select>
-            </div>
-
-            <div class="filter-item" id="quarter-select-container" style="display: none;">
-              <label for="filter-quarter">Selected Quarter</label>
-              <select id="filter-quarter">
-                <option value="All Quarters">All Quarters</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Active Filter Tags (Clean badges without emojis) -->
-          <div class="active-chips-strip" id="active-filter-chips"></div>
-        </div>
-
-        <!-- Executive AI Briefing Card -->
-        <div class="briefing-card">
-          <div class="briefing-header">
-            <div class="briefing-badge">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            <button id="btn-ask-briefing" class="dispatch-synthesize-btn">
+              <span>Synthesize with AI</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
               </svg>
-              <span id="briefing-role-label">Executive Briefing • Business Head</span>
-            </div>
-            <button id="btn-ask-briefing" class="briefing-action-btn">
-              <span>Deep Dive with AI</span>
             </button>
           </div>
-          <div class="briefing-grid">
-            <div class="briefing-tile tile-alert">
-              <div class="tile-tag">CRITICAL ATTENTION</div>
-              <p id="briefing-attention" class="tile-desc">Loading AI executive insights...</p>
-            </div>
-            <div class="briefing-tile tile-watch">
-              <div class="tile-tag">WATCHLIST TREND</div>
-              <p id="briefing-watch" class="tile-desc">Loading watchlist...</p>
-            </div>
-            <div class="briefing-tile tile-positive">
-              <div class="tile-tag">PERFORMANCE HIGHLIGHT</div>
-              <p id="briefing-positive" class="tile-desc">Loading positives...</p>
-            </div>
-            <div class="briefing-tile tile-priority">
-              <div class="tile-tag">RECOMMENDED ACTION</div>
-              <p id="briefing-priority" class="tile-desc">Loading strategic priorities...</p>
-            </div>
-          </div>
-        </div>
 
-        <!-- 6 Executive KPI Cards with Progress Meters (Zero Emojis, Clean SVGs) -->
-        <div class="kpi-grid">
-          <!-- Gross Revenue -->
-          <div class="kpi-card" data-kpi="total_revenue">
-            <div class="kpi-top">
-              <span class="kpi-label">Gross Revenue</span>
-              <div class="kpi-icon-wrap bg-indigo">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-                  <polyline points="17 6 23 6 23 12"/>
-                </svg>
+          <div class="dispatch-grid">
+            <!-- Lead Intelligence Alert (Asymmetric Prominence) -->
+            <div class="dispatch-lead-column">
+              <div class="dispatch-badge-row">
+                <span class="dispatch-indicator danger">CRITICAL ATTENTION</span>
+              </div>
+              <h3 class="dispatch-lead-title">Cohort Attrition Alert</h3>
+              <p id="briefing-attention" class="dispatch-lead-prose">Loading AI executive insights...</p>
+            </div>
+
+            <!-- Structured Intelligence Briefs (Integrated Ledger) -->
+            <div class="dispatch-ledger-column">
+              <div class="ledger-story-block">
+                <span class="dispatch-indicator warning">WATCHLIST TREND</span>
+                <p id="briefing-watch" class="ledger-prose">Loading watchlist...</p>
+              </div>
+
+              <div class="ledger-story-block">
+                <span class="dispatch-indicator success">PERFORMANCE MILESTONE</span>
+                <p id="briefing-positive" class="ledger-prose">Loading positives...</p>
+              </div>
+
+              <div class="ledger-story-block">
+                <span class="dispatch-indicator info">STRATEGIC DIRECTIVE</span>
+                <p id="briefing-priority" class="ledger-prose">Loading strategic priorities...</p>
               </div>
             </div>
-            <div class="kpi-value" id="kpi-revenue">₹44.54M</div>
-            <div class="kpi-progress-bar"><div class="kpi-progress-fill bg-indigo" style="width: 88%;"></div></div>
-            <div class="kpi-footer">
-              <span class="kpi-sub" id="kpi-revenue-sub">+14.2% vs previous period</span>
-              <button class="kpi-ai-trigger" data-prompt="Analyze the factors driving our current revenue growth" title="Analyze with AI">Ask AI</button>
-            </div>
           </div>
+        </section>
 
-          <!-- Total Orders -->
-          <div class="kpi-card" data-kpi="total_orders">
-            <div class="kpi-top">
-              <span class="kpi-label">Total Orders</span>
-              <div class="kpi-icon-wrap bg-cyan">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16.5 9.4 7.55 4.24a1.78 1.78 0 0 0-2.5 1.55v12.42a1.78 1.78 0 0 0 .86 1.53l9 5.2a1.78 1.78 0 0 0 1.76 0l8-4.63a1.78 1.78 0 0 0 .88-1.54V6.36a1.78 1.78 0 0 0-.9-1.55L16.5 9.4z"/>
-                </svg>
+        <!-- ================= 3. SOPHISTICATED EDITORIAL DATA LEDGER (REPLACING CONVENTIONAL CARDS) ================= -->
+        <section class="editorial-data-ledger">
+          
+          <!-- Tier 1: Hero Financial Anchors (Asymmetric 60/40 Split) -->
+          <div class="ledger-hero-tier">
+            <!-- Primary Anchor: Gross Revenue (Dominant Visual Prominence) -->
+            <div class="hero-stat-block hero-primary" data-kpi="total_revenue">
+              <div class="stat-topline">
+                <span class="stat-editorial-label">GROSS TURNOVER LEDGER</span>
+                <button class="kpi-ai-trigger" data-prompt="Analyze the primary drivers behind our gross turnover performance and segment margins" title="Deep Dive with AI">
+                  <span>Analyze Metric</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
               </div>
-            </div>
-            <div class="kpi-value" id="kpi-orders">100.0K</div>
-            <div class="kpi-progress-bar"><div class="kpi-progress-fill bg-cyan" style="width: 82%;"></div></div>
-            <div class="kpi-footer">
-              <span class="kpi-sub" id="kpi-orders-sub">+8.7% MoM growth</span>
-              <button class="kpi-ai-trigger" data-prompt="What days and hours see the peak order volumes?" title="Analyze with AI">Ask AI</button>
-            </div>
-          </div>
-
-          <!-- Active Customers -->
-          <div class="kpi-card" data-kpi="active_customers">
-            <div class="kpi-top">
-              <span class="kpi-label">Active Customers</span>
-              <div class="kpi-icon-wrap bg-emerald">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                  <circle cx="9" cy="7" r="4"/>
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
+              <div class="hero-stat-display">
+                <div class="hero-numerical-value" id="kpi-revenue">₹44.54M</div>
+                <div class="stat-delta-chip positive" id="kpi-revenue-sub">+14.2% vs previous period</div>
               </div>
+              <p class="stat-caption">Total quick-commerce retail sales across all verified dark store zones.</p>
             </div>
-            <div class="kpi-value" id="kpi-customers">10,000</div>
-            <div class="kpi-progress-bar"><div class="kpi-progress-fill bg-emerald" style="width: 95%;"></div></div>
-            <div class="kpi-footer">
-              <span class="kpi-sub" id="kpi-customers-sub">Across top Indian metros</span>
-              <button class="kpi-ai-trigger" data-prompt="Which customer personas are acquiring fastest?" title="Analyze with AI">Ask AI</button>
-            </div>
-          </div>
 
-          <!-- Average Order Value -->
-          <div class="kpi-card" data-kpi="avg_order_value">
-            <div class="kpi-top">
-              <span class="kpi-label">Average Order Value (AOV)</span>
-              <div class="kpi-icon-wrap bg-amber">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-                  <circle cx="7" cy="7" r="1"/>
-                </svg>
+            <!-- Secondary Anchor: Total Orders (Volume Engine) -->
+            <div class="hero-stat-block hero-secondary" data-kpi="total_orders">
+              <div class="stat-topline">
+                <span class="stat-editorial-label">COMPLETED ORDER VOLUME</span>
+                <button class="kpi-ai-trigger" data-prompt="Break down order frequency trends across peak delivery hours" title="Deep Dive with AI">
+                  <span>Analyze Metric</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
               </div>
-            </div>
-            <div class="kpi-value" id="kpi-aov">₹445.43</div>
-            <div class="kpi-progress-bar"><div class="kpi-progress-fill bg-amber" style="width: 76%;"></div></div>
-            <div class="kpi-footer">
-              <span class="kpi-sub" id="kpi-aov-sub">Average basket size</span>
-              <button class="kpi-ai-trigger" data-prompt="Which product categories boost AOV the most?" title="Analyze with AI">Ask AI</button>
-            </div>
-          </div>
-
-          <!-- Repeat Purchase Rate -->
-          <div class="kpi-card" data-kpi="repeat_purchase_rate">
-            <div class="kpi-top">
-              <span class="kpi-label">Repeat Purchase Rate</span>
-              <div class="kpi-icon-wrap bg-purple">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="17 1 21 5 17 9"/>
-                  <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-                  <polyline points="7 23 3 19 7 15"/>
-                  <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-                </svg>
+              <div class="hero-stat-display">
+                <div class="hero-numerical-value" id="kpi-orders">100.0K</div>
+                <div class="stat-delta-chip neutral" id="kpi-orders-sub">+8.7% MoM growth</div>
               </div>
-            </div>
-            <div class="kpi-value" id="kpi-repeat">50.0%</div>
-            <div class="kpi-progress-bar"><div class="kpi-progress-fill bg-purple" style="width: 65%;"></div></div>
-            <div class="kpi-footer">
-              <span class="kpi-sub" id="kpi-repeat-sub">30-day customer reorder rate</span>
-              <button class="kpi-ai-trigger" data-prompt="What correlates most with repeat purchase loyalty?" title="Analyze with AI">Ask AI</button>
+              <p class="stat-caption">Total fulfilled customer transactions across 10 top Indian metropolitan clusters.</p>
             </div>
           </div>
 
-          <!-- Avg Churn Risk -->
-          <div class="kpi-card" data-kpi="churn_risk_avg">
-            <div class="kpi-top">
-              <span class="kpi-label">Avg Churn Risk</span>
-              <div class="kpi-icon-wrap bg-rose">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-                  <line x1="12" y1="9" x2="12" y2="13"/>
-                  <line x1="12" y1="17" x2="12.01" y2="17"/>
-                </svg>
+          <!-- Tier 2: Four-Column Multi-Metric Ledger (Swiss Hairline Rules) -->
+          <div class="ledger-sub-tier">
+            <!-- Metric 3: Active Customers -->
+            <div class="sub-stat-unit" data-kpi="active_customers">
+              <div class="sub-stat-header">
+                <span class="sub-stat-label">ACTIVE CUSTOMER BASE</span>
+                <button class="kpi-ai-trigger-mini" data-prompt="Which customer personas are acquiring fastest?" title="Ask AI">AI</button>
               </div>
+              <div class="sub-stat-value" id="kpi-customers">10,000</div>
+              <div class="sub-stat-caption" id="kpi-customers-sub">Across top Indian metros</div>
             </div>
-            <div class="kpi-value" id="kpi-churn">55.2%</div>
-            <div class="kpi-progress-bar"><div class="kpi-progress-fill bg-rose" style="width: 55%;"></div></div>
-            <div class="kpi-footer">
-              <span class="kpi-sub" id="kpi-churn-sub">Predicted customer attrition</span>
-              <button class="kpi-ai-trigger" data-prompt="Which cities and segments have the highest churn risk and what retention plan is needed?" title="Analyze with AI">Ask AI</button>
+
+            <!-- Metric 4: Average Order Value -->
+            <div class="sub-stat-unit" data-kpi="avg_order_value">
+              <div class="sub-stat-header">
+                <span class="sub-stat-label">AVERAGE ORDER VALUE (AOV)</span>
+                <button class="kpi-ai-trigger-mini" data-prompt="Which product categories boost AOV the most?" title="Ask AI">AI</button>
+              </div>
+              <div class="sub-stat-value" id="kpi-aov">₹445.43</div>
+              <div class="sub-stat-caption" id="kpi-aov-sub">Average basket turnover</div>
+            </div>
+
+            <!-- Metric 5: Repeat Purchase Rate -->
+            <div class="sub-stat-unit" data-kpi="repeat_purchase_rate">
+              <div class="sub-stat-header">
+                <span class="sub-stat-label">30-DAY REPEAT REORDER RATE</span>
+                <button class="kpi-ai-trigger-mini" data-prompt="What correlates most with repeat purchase loyalty?" title="Ask AI">AI</button>
+              </div>
+              <div class="sub-stat-value" id="kpi-repeat">50.0%</div>
+              <div class="sub-stat-caption" id="kpi-repeat-sub">30-day customer reorder rate</div>
+            </div>
+
+            <!-- Metric 6: Predicted Churn Risk -->
+            <div class="sub-stat-unit alert-stat" data-kpi="churn_risk_avg">
+              <div class="sub-stat-header">
+                <span class="sub-stat-label">PREDICTED ATTRITION RISK</span>
+                <button class="kpi-ai-trigger-mini" data-prompt="Which cities and segments have highest churn risk?" title="Ask AI">AI</button>
+              </div>
+              <div class="sub-stat-value text-danger" id="kpi-churn">55.2%</div>
+              <div class="sub-stat-caption text-danger" id="kpi-churn-sub">Predicted customer attrition</div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- ================= STRUCTURED CHARTS SECTIONS ================= -->
+        <!-- ================= 4. INTEGRATED EDITORIAL VISUALIZATIONS (NO REPETITIVE BOXES) ================= -->
 
-        <!-- Section 1: Revenue & Order Trajectory -->
-        <div class="dashboard-section-block">
-          <div class="section-badge-header">
-            <span class="section-badge-dot"></span>
-            <span class="section-badge-title">REVENUE & GROWTH TRAJECTORY</span>
-          </div>
-
-          <!-- Chart 1: Revenue Trends (Wide Card) -->
-          <div class="chart-card wide-card">
-            <div class="chart-header">
+        <!-- Section 1: Full-Width Trajectory Analysis -->
+        <article class="editorial-chart-block">
+          <div class="chart-block-header">
+            <div class="chart-block-title-group">
+              <span class="chart-numeral">01</span>
               <div>
-                <h3 class="chart-title">Gross Revenue & Order Volume Progression</h3>
-                <p class="chart-subtitle">Monthly aggregate gross turnover (INR) and order completion volumes</p>
+                <h3 class="chart-editorial-title">Gross Revenue & Order Volume Progression</h3>
+                <p class="chart-editorial-subtitle">Monthly aggregate gross turnover in INR plotted alongside fulfilled transaction volumes across FY25.</p>
               </div>
-              <button class="chart-ai-btn" data-prompt="Analyze the revenue and order volume trends over time and identify peak seasons or anomalies">Ask AI</button>
             </div>
-            <div id="chart-orders-trend" class="plotly-chart-container"></div>
+            <button class="chart-ai-btn" data-prompt="Analyze the revenue and order volume trends over time and identify peak seasons or anomalies">
+              <span>Query Trajectory</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
+          <div id="chart-orders-trend" class="plotly-chart-container full-chart"></div>
+        </article>
+
+        <!-- Section 2: Asymmetric Split (60% Metro Ranking / 40% Operational SLA) -->
+        <div class="editorial-asymmetric-split split-60-40">
+          <!-- 60% Left: Metro Revenue Performance -->
+          <article class="editorial-chart-block">
+            <div class="chart-block-header">
+              <div class="chart-block-title-group">
+                <span class="chart-numeral">02</span>
+                <div>
+                  <h3 class="chart-editorial-title">Cross-Metro Revenue Ranking</h3>
+                  <p class="chart-editorial-subtitle">City-level turnover distribution with average basket size (AOV) correlation.</p>
+                </div>
+              </div>
+              <button class="chart-ai-btn" data-prompt="Compare city-by-city revenue and order performance">
+                <span>Compare Metros</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <div id="chart-revenue-city" class="plotly-chart-container"></div>
+          </article>
+
+          <!-- 40% Right: SLA Benchmark & CSAT -->
+          <article class="editorial-chart-block">
+            <div class="chart-block-header">
+              <div class="chart-block-title-group">
+                <span class="chart-numeral">03</span>
+                <div>
+                  <h3 class="chart-editorial-title">Fulfillment Window vs. CSAT</h3>
+                  <p class="chart-editorial-subtitle">Customer satisfaction degradation across delivery duration intervals.</p>
+                </div>
+              </div>
+              <button class="chart-ai-btn" data-prompt="How severely does delivery delay impact CSAT ratings and customer retention?">
+                <span>Analyze SLA</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <div id="chart-delivery-sat" class="plotly-chart-container"></div>
+          </article>
         </div>
 
-        <!-- Section 2: Regional & Operational SLA -->
-        <div class="dashboard-section-block">
-          <div class="section-badge-header">
-            <span class="section-badge-dot"></span>
-            <span class="section-badge-title">REGIONAL MARKET SHARE & FULFILLMENT SLA</span>
-          </div>
-
-          <div class="charts-grid">
-            <!-- Chart 2: Regional Performance -->
-            <div class="chart-card">
-              <div class="chart-header">
+        <!-- Section 3: Asymmetric Split (40% Persona Donut / 60% Attrition Ledger) -->
+        <div class="editorial-asymmetric-split split-40-60">
+          <!-- 40% Left: Customer Persona Composition -->
+          <article class="editorial-chart-block">
+            <div class="chart-block-header">
+              <div class="chart-block-title-group">
+                <span class="chart-numeral">04</span>
                 <div>
-                  <h3 class="chart-title">Revenue by Top Metro Cities</h3>
-                  <p class="chart-subtitle">City-level turnover ranking in INR with Average Order Value</p>
+                  <h3 class="chart-editorial-title">Customer Persona Composition</h3>
+                  <p class="chart-editorial-subtitle">Active user base breakdown across primary buyer archetypes.</p>
                 </div>
-                <button class="chart-ai-btn" data-prompt="Compare city-by-city revenue and order performance">Ask AI</button>
               </div>
-              <div id="chart-revenue-city" class="plotly-chart-container"></div>
+              <button class="chart-ai-btn" data-prompt="Break down our customer personas and their spending habits">
+                <span>Inspect Mix</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
+            <div id="chart-persona-dist" class="plotly-chart-container"></div>
+          </article>
 
-            <!-- Chart 3: CSAT vs Delivery Time -->
-            <div class="chart-card">
-              <div class="chart-header">
+          <!-- 60% Right: Churn Risk by Segment -->
+          <article class="editorial-chart-block">
+            <div class="chart-block-header">
+              <div class="chart-block-title-group">
+                <span class="chart-numeral">05</span>
                 <div>
-                  <h3 class="chart-title">Customer CSAT vs. Fulfillment Window</h3>
-                  <p class="chart-subtitle">Customer satisfaction drop-off against delivery intervals (with SLA target)</p>
+                  <h3 class="chart-editorial-title">Predicted Attrition Risk by Cohort</h3>
+                  <p class="chart-editorial-subtitle">Machine-learning churn risk profile score percentage (0-100%).</p>
                 </div>
-                <button class="chart-ai-btn" data-prompt="How severely does delivery delay impact CSAT ratings and customer retention?">Ask AI</button>
               </div>
-              <div id="chart-delivery-sat" class="plotly-chart-container"></div>
+              <button class="chart-ai-btn" data-prompt="Which customer personas are at greatest risk of churning?">
+                <span>Assess Churn</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
-          </div>
+            <div id="chart-churn-persona" class="plotly-chart-container"></div>
+          </article>
         </div>
 
-        <!-- Section 3: Customer Segments & Risk Analytics -->
-        <div class="dashboard-section-block">
-          <div class="section-badge-header">
-            <span class="section-badge-dot"></span>
-            <span class="section-badge-title">CUSTOMER COHORTS & ATTRITION RISK</span>
-          </div>
-
-          <div class="charts-grid">
-            <!-- Chart 4: Customer Persona Distribution -->
-            <div class="chart-card">
-              <div class="chart-header">
-                <div>
-                  <h3 class="chart-title">Customer Persona Composition</h3>
-                  <p class="chart-subtitle">Active customer base distribution across key buyer archetypes</p>
-                </div>
-                <button class="chart-ai-btn" data-prompt="Break down our customer personas and their spending habits">Ask AI</button>
-              </div>
-              <div id="chart-persona-dist" class="plotly-chart-container"></div>
-            </div>
-
-            <!-- Chart 5: Churn Risk by Persona -->
-            <div class="chart-card">
-              <div class="chart-header">
-                <div>
-                  <h3 class="chart-title">Predicted Attrition Risk by Segment</h3>
-                  <p class="chart-subtitle">Machine-learning churn risk profile score percentage (0-100%)</p>
-                </div>
-                <button class="chart-ai-btn" data-prompt="Which customer personas are at greatest risk of churning?">Ask AI</button>
-              </div>
-              <div id="chart-churn-persona" class="plotly-chart-container"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 4: Merchandising & Product Categories -->
-        <div class="dashboard-section-block">
-          <div class="section-badge-header">
-            <span class="section-badge-dot"></span>
-            <span class="section-badge-title">MERCHANDISING & CATEGORY MIX</span>
-          </div>
-
-          <!-- Chart 6: Product Category Revenue -->
-          <div class="chart-card wide-card">
-            <div class="chart-header">
+        <!-- Section 4: Full-Width Category Merchandising Ledger -->
+        <article class="editorial-chart-block">
+          <div class="chart-block-header">
+            <div class="chart-block-title-group">
+              <span class="chart-numeral">06</span>
               <div>
-                <h3 class="chart-title">Top Merchandise Categories by Turnover</h3>
-                <p class="chart-subtitle">Gross turnover breakdown across top contributing retail categories in INR</p>
+                <h3 class="chart-editorial-title">Top Retail Categories by Gross Turnover</h3>
+                <p class="chart-editorial-subtitle">Turnover contribution across quick-commerce product departments in INR.</p>
               </div>
-              <button class="chart-ai-btn" data-prompt="Which product categories generate the highest revenue and margins?">Ask AI</button>
             </div>
-            <div id="chart-category-rev" class="plotly-chart-container"></div>
+            <button class="chart-ai-btn" data-prompt="Which product categories generate the highest revenue and margins?">
+              <span>Category Audit</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
-        </div>
+          <div id="chart-category-rev" class="plotly-chart-container full-chart"></div>
+        </article>
 
       </section>
 
@@ -725,6 +711,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=3.0.0"></script>
+  <script src="/static/app.js?v=3.5.0"></script>
 </body>
 </html>

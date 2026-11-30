@@ -1152,109 +1152,109 @@ async function sendChatMessage(query) {
     }
 
   } catch (err) {
-      console.warn('Streaming error, falling back to standard API:', err);
-      try {
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        elements.chatThinkingIndicator.style.display = 'none';
-        if (!res.ok) throw new Error('Chat API returned an error');
-        const responseData = await res.json();
-        appendAssistantMessage(responseData);
-        if (responseData.content) {
-          state.chatHistory.push({ role: 'assistant', content: responseData.content, type: 'text' });
-        }
-      } catch (fallbackErr) {
-        elements.chatThinkingIndicator.style.display = 'none';
-        appendAssistantMessage({
-          type: 'text',
-          content: `Failed to get answer: ${fallbackErr.message}. Please verify GROQ_API_KEY.`,
-          follow_ups: []
-        });
-      }
-    } finally {
-      state.isSendingChat = false;
+    console.warn('Streaming error, falling back to standard API:', err);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
       elements.chatThinkingIndicator.style.display = 'none';
-      elements.chatTextarea.focus();
+      if (!res.ok) throw new Error('Chat API returned an error');
+      const responseData = await res.json();
+      appendAssistantMessage(responseData);
+      if (responseData.content) {
+        state.chatHistory.push({ role: 'assistant', content: responseData.content, type: 'text' });
+      }
+    } catch (fallbackErr) {
+      elements.chatThinkingIndicator.style.display = 'none';
+      appendAssistantMessage({
+        type: 'text',
+        content: `Failed to get answer: ${fallbackErr.message}. Please verify GROQ_API_KEY.`,
+        follow_ups: []
+      });
     }
+  } finally {
+    state.isSendingChat = false;
+    elements.chatThinkingIndicator.style.display = 'none';
+    elements.chatTextarea.focus();
   }
+}
 
 // -----------------------------------------------------------------------------
 // CSV Download Functionality for Table Results
 // -----------------------------------------------------------------------------
 function downloadRecordsAsCsv(records, filename = 'swiftkart_data.csv') {
-    if (!records || !records.length) return;
-    const keys = Object.keys(records[0]);
-    const csvRows = [keys.join(',')];
+  if (!records || !records.length) return;
+  const keys = Object.keys(records[0]);
+  const csvRows = [keys.join(',')];
 
-    records.forEach(row => {
-      const values = keys.map(k => {
-        const escaped = ('' + (row[k] !== null && row[k] !== undefined ? row[k] : '')).replace(/"/g, '""');
-        return `"${escaped}"`;
-      });
-      csvRows.push(values.join(','));
+  records.forEach(row => {
+    const values = keys.map(k => {
+      const escaped = ('' + (row[k] !== null && row[k] !== undefined ? row[k] : '')).replace(/"/g, '""');
+      return `"${escaped}"`;
+    });
+    csvRows.push(values.join(','));
+  });
+
+  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', filename);
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// -----------------------------------------------------------------------------
+// CSV Upload Handler (Zero Emojis)
+// -----------------------------------------------------------------------------
+async function handleCsvUpload(file) {
+  if (!file || !file.name.endsWith('.csv')) {
+    elements.uploadStatusMsg.textContent = 'Please upload a valid .csv file';
+    elements.uploadStatusMsg.style.color = '#EF4444';
+    return;
+  }
+
+  elements.uploadStatusMsg.textContent = 'Registering table into DuckDB Datalake...';
+  elements.uploadStatusMsg.style.color = '#6366F1';
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData
     });
 
-    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.setAttribute('href', url);
-    a.setAttribute('download', filename);
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    if (!res.ok) throw new Error('Upload failed');
+    const data = await res.json();
+
+    elements.uploadStatusMsg.textContent = `Successfully registered table "${data.table_name}" (${data.rows} rows)!`;
+    elements.uploadStatusMsg.style.color = '#10B981';
+
+    // Invalidate client analytics cache so fresh data is rendered
+    analyticsCache.clear();
+
+    setTimeout(() => {
+      elements.modalUpload.style.display = 'none';
+      initFilters();
+      fetchAnalytics();
+    }, 1500);
+
+  } catch (err) {
+    elements.uploadStatusMsg.textContent = `Upload failed: ${err.message}`;
+    elements.uploadStatusMsg.style.color = '#EF4444';
   }
+}
 
-  // -----------------------------------------------------------------------------
-  // CSV Upload Handler (Zero Emojis)
-  // -----------------------------------------------------------------------------
-  async function handleCsvUpload(file) {
-    if (!file || !file.name.endsWith('.csv')) {
-      elements.uploadStatusMsg.textContent = 'Please upload a valid .csv file';
-      elements.uploadStatusMsg.style.color = '#EF4444';
-      return;
-    }
-
-    elements.uploadStatusMsg.textContent = 'Registering table into DuckDB Datalake...';
-    elements.uploadStatusMsg.style.color = '#6366F1';
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData
-      });
-
-      if (!res.ok) throw new Error('Upload failed');
-      const data = await res.json();
-
-      elements.uploadStatusMsg.textContent = `Successfully registered table "${data.table_name}" (${data.rows} rows)!`;
-      elements.uploadStatusMsg.style.color = '#10B981';
-
-      // Invalidate client analytics cache so fresh data is rendered
-      analyticsCache.clear();
-
-      setTimeout(() => {
-        elements.modalUpload.style.display = 'none';
-        initFilters();
-        fetchAnalytics();
-      }, 1500);
-
-    } catch (err) {
-      elements.uploadStatusMsg.textContent = `Upload failed: ${err.message}`;
-      elements.uploadStatusMsg.style.color = '#EF4444';
-    }
-  }
-
-  // -----------------------------------------------------------------------------
-  // Event Listeners Setup
-  // -----------------------------------------------------------------------------
-  function setupEventListeners() {
+// -----------------------------------------------------------------------------
+// Event Listeners Setup
+// -----------------------------------------------------------------------------
+function setupEventListeners() {
   const on = (el, event, fn) => {
     if (el) el.addEventListener(event, fn);
   };
@@ -1536,70 +1536,70 @@ function downloadRecordsAsCsv(records, filename = 'swiftkart_data.csv') {
       }
     });
   }
-    // Bulletproof Global Click Delegation
-    document.addEventListener('click', (e) => {
-      // 1. Tab Navigation: Any element with data-tab
-      const tabBtn = e.target.closest('[data-tab]');
-      if (tabBtn) {
-        const tabName = tabBtn.getAttribute('data-tab');
-        if (tabName) {
-          switchTab(tabName);
-        }
-        return;
+  // Bulletproof Global Click Delegation
+  document.addEventListener('click', (e) => {
+    // 1. Tab Navigation: Any element with data-tab
+    const tabBtn = e.target.closest('[data-tab]');
+    if (tabBtn) {
+      const tabName = tabBtn.getAttribute('data-tab');
+      if (tabName) {
+        switchTab(tabName);
       }
+      return;
+    }
 
-      // 2. Deep Dive / Ask AI from Briefing & Cards
-      const aiTrigger = e.target.closest('#btn-ask-briefing, .briefing-action-btn, .kpi-ai-trigger, .chart-ai-btn');
-      if (aiTrigger) {
-        const prompt = aiTrigger.getAttribute('data-prompt') ||
-          `Provide a detailed strategic briefing for our ${state.role} based on current performance and high churn cities.`;
+    // 2. Deep Dive / Ask AI from Briefing & Cards
+    const aiTrigger = e.target.closest('#btn-ask-briefing, .dispatch-synthesize-btn, .briefing-action-btn, .kpi-ai-trigger, .kpi-ai-trigger-mini, .chart-ai-btn');
+    if (aiTrigger) {
+      const prompt = aiTrigger.getAttribute('data-prompt') ||
+        `Provide a detailed strategic briefing for our ${state.role} based on current performance and high churn cities.`;
+      switchTab('chat');
+      sendChatMessage(prompt);
+      return;
+    }
+
+    // 3. Follow-up / Starter chips
+    const promptChip = e.target.closest('.chip-prompt-btn, .followup-chip');
+    if (promptChip) {
+      const q = promptChip.getAttribute('data-query') || promptChip.textContent.trim();
+      if (q) {
         switchTab('chat');
-        sendChatMessage(prompt);
-        return;
+        sendChatMessage(q);
       }
+      return;
+    }
+  });
+}
 
-      // 3. Follow-up / Starter chips
-      const promptChip = e.target.closest('.chip-prompt-btn, .followup-chip');
-      if (promptChip) {
-        const q = promptChip.getAttribute('data-query') || promptChip.textContent.trim();
-        if (q) {
-          switchTab('chat');
-          sendChatMessage(q);
-        }
-        return;
-      }
-    });
+// -----------------------------------------------------------------------------
+// App Initialization (Immediate Execution with DOM ready guard)
+// -----------------------------------------------------------------------------
+function initApp() {
+  try {
+    applyTheme(state.theme);
+  } catch (err) {
+    console.error('applyTheme error:', err);
   }
+  try {
+    setupEventListeners();
+  } catch (err) {
+    console.error('setupEventListeners error:', err);
+  }
+  try {
+    initFilters();
+  } catch (err) {
+    console.error('initFilters error:', err);
+  }
+  try {
+    fetchAnalytics();
+  } catch (err) {
+    console.error('fetchAnalytics error:', err);
+  }
+}
 
-  // -----------------------------------------------------------------------------
-  // App Initialization (Immediate Execution with DOM ready guard)
-  // -----------------------------------------------------------------------------
-  function initApp() {
-    try {
-      applyTheme(state.theme);
-    } catch (err) {
-      console.error('applyTheme error:', err);
-    }
-    try {
-      setupEventListeners();
-    } catch (err) {
-      console.error('setupEventListeners error:', err);
-    }
-    try {
-      initFilters();
-    } catch (err) {
-      console.error('initFilters error:', err);
-    }
-    try {
-      fetchAnalytics();
-    } catch (err) {
-      console.error('fetchAnalytics error:', err);
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initApp);
-  } else {
-    // DOM is already ready
-    initApp();
-  }
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  // DOM is already ready
+  initApp();
+}
