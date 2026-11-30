@@ -12,7 +12,7 @@
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <!-- Marked.js for AI markdown rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="stylesheet" href="/static/style.css?v=3.5.0">
+  <link rel="stylesheet" href="/static/style.css?v=3.5.1">
 </head>
 <body>
   <div class="app-layout">
@@ -661,21 +661,28 @@
           <!-- Chat Input Dock -->
           <div class="chat-input-dock">
             <form id="chat-form" class="chat-form">
-              <textarea 
-                id="chat-textarea" 
-                placeholder="Ask any business question (e.g., 'Compare average order value between Bangalore and Mumbai')..." 
-                rows="1"
-                required
-              ></textarea>
-              <button type="submit" id="chat-submit-btn" class="chat-send-btn" aria-label="Send query">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"/>
-                  <polyline points="12 5 19 12 12 19"/>
-                </svg>
-              </button>
+              <div class="chat-input-row">
+                <textarea 
+                  id="chat-textarea" 
+                  class="chat-textarea"
+                  placeholder="Ask any business question (e.g., 'Compare average order value between Bangalore and Mumbai')..." 
+                  rows="1"
+                  required
+                ></textarea>
+                <button type="submit" id="chat-submit-btn" class="chat-send-btn" aria-label="Send query">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                  </svg>
+                </button>
+              </div>
             </form>
             <div class="chat-input-hint">
-              Press <kbd>Enter</kbd> to query • <kbd>Shift + Enter</kbd> for newline • Natural Language to DuckDB SQL
+              <span>Press <kbd>Enter</kbd> to query</span>
+              <span class="hint-bullet">•</span>
+              <span><kbd>Shift + Enter</kbd> for newline</span>
+              <span class="hint-bullet">•</span>
+              <span>Natural Language to DuckDB SQL</span>
             </div>
           </div>
 
@@ -711,6 +718,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=3.5.0"></script>
+  <script src="/static/app.js?v=3.5.1"></script>
 </body>
 </html>
