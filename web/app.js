@@ -504,7 +504,7 @@ async function fetchAnalytics() {
 }
 
 // -----------------------------------------------------------------------------
-// Plotly Chart Renderers for Dashboard
+// Plotly Chart Renderers for Dashboard (Editorial Intelligence Design System)
 // -----------------------------------------------------------------------------
 function getPlotlyLayoutDefaults() {
   const isDark = state.theme === 'dark';
@@ -512,26 +512,26 @@ function getPlotlyLayoutDefaults() {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: {
-      family: 'Plus Jakarta Sans, sans-serif',
-      color: isDark ? '#94A3B8' : '#475569',
-      size: 10
+      family: 'Inter, sans-serif',
+      color: isDark ? '#A4AAA4' : '#777B76',
+      size: 11
     },
-    margin: { t: 15, r: 15, l: 48, b: 32 },
+    margin: { t: 20, r: 18, l: 48, b: 34 },
     xaxis: {
-      gridcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
-      zerolinecolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
-      tickfont: { size: 9.5, color: isDark ? '#94A3B8' : '#64748B' }
+      gridcolor: isDark ? 'rgba(52, 59, 54, 0.65)' : 'rgba(228, 226, 218, 0.85)',
+      zerolinecolor: isDark ? '#343B36' : '#E4E2DA',
+      tickfont: { size: 10, color: isDark ? '#A4AAA4' : '#777B76', family: 'Inter, sans-serif' }
     },
     yaxis: {
-      gridcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
-      zerolinecolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
-      tickfont: { size: 9.5, color: isDark ? '#94A3B8' : '#64748B' }
+      gridcolor: isDark ? 'rgba(52, 59, 54, 0.65)' : 'rgba(228, 226, 218, 0.85)',
+      zerolinecolor: isDark ? '#343B36' : '#E4E2DA',
+      tickfont: { size: 10, color: isDark ? '#A4AAA4' : '#777B76', family: 'Inter, sans-serif' }
     },
     legend: {
       orientation: 'h',
-      y: 1.15,
+      y: 1.14,
       x: 0,
-      font: { size: 9.5, color: isDark ? '#CBD5E1' : '#334155' }
+      font: { size: 10, color: isDark ? '#F3F0E9' : '#202321', family: 'Inter, sans-serif' }
     }
   };
 }
@@ -547,6 +547,16 @@ function renderDashboardCharts(charts) {
   const isDark = state.theme === 'dark';
   const config = { responsive: true, displayModeBar: false };
 
+  const primaryAccent = isDark ? '#E9955B' : '#D97736';
+  const infoAccent = '#557A9A';
+  const successAccent = '#21865A';
+  const warningAccent = '#C68A26';
+  const dangerAccent = '#C84B45';
+
+  const editorialPalette = isDark
+    ? ['#E9955B', '#557A9A', '#21865A', '#C68A26', '#7566C8', '#C84B45', '#8E9A8E', '#E9955B', '#557A9A', '#21865A']
+    : ['#D97736', '#557A9A', '#21865A', '#C68A26', '#7566C8', '#C84B45', '#8E9A8E', '#D97736', '#557A9A', '#21865A'];
+
   // Chart 1: Orders Trend (Monthly / Daily timeline)
   if (charts.orders_trend && charts.orders_trend.records && charts.orders_trend.records.length > 0) {
     const records = charts.orders_trend.records;
@@ -561,9 +571,9 @@ function renderDashboardCharts(charts) {
       type: 'scatter',
       mode: 'lines+markers',
       fill: 'tozeroy',
-      line: { color: '#6366F1', width: 3, shape: 'spline' },
-      marker: { size: 6, color: '#6366F1' },
-      fillcolor: isDark ? 'rgba(99, 102, 241, 0.16)' : 'rgba(79, 70, 229, 0.1)',
+      line: { color: primaryAccent, width: 2.5, shape: 'spline' },
+      marker: { size: 5, color: primaryAccent },
+      fillcolor: isDark ? 'rgba(233, 149, 91, 0.12)' : 'rgba(217, 119, 54, 0.08)',
       hovertemplate: '<b>%{x}</b><br>Gross Revenue: ₹%{y:,.0f}<extra></extra>'
     };
 
@@ -574,8 +584,8 @@ function renderDashboardCharts(charts) {
       type: 'bar',
       yaxis: 'y2',
       marker: {
-        color: isDark ? 'rgba(6, 182, 212, 0.45)' : 'rgba(6, 182, 212, 0.35)',
-        line: { color: '#06B6D4', width: 1.5 }
+        color: isDark ? 'rgba(85, 122, 154, 0.45)' : 'rgba(85, 122, 154, 0.35)',
+        line: { color: infoAccent, width: 1.2 }
       },
       hovertemplate: '<b>%{x}</b><br>Orders Fulfilled: %{y:,}<extra></extra>'
     };
@@ -597,7 +607,7 @@ function renderDashboardCharts(charts) {
         overlaying: 'y',
         side: 'right',
         gridcolor: 'transparent',
-        tickfont: { size: 10, color: isDark ? '#94A3B8' : '#64748B' }
+        tickfont: { size: 10, color: isDark ? '#A4AAA4' : '#777B76', family: 'Inter, sans-serif' }
       }
     };
 
@@ -614,16 +624,14 @@ function renderDashboardCharts(charts) {
       Math.round(r.aov || (r.revenue / Math.max(1, r.orders || 1)))
     ]);
 
-    const palette = ['#6366F1', '#4F46E5', '#8B5CF6', '#7C3AED', '#EC4899', '#DB2777', '#06B6D4', '#0891B2', '#10B981', '#059669'];
-
     const trace = {
       x: cities,
       y: revenues,
       customdata: customData,
       type: 'bar',
       marker: {
-        color: palette.slice(0, cities.length),
-        line: { width: 1, color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' }
+        color: editorialPalette.slice(0, cities.length),
+        line: { width: 1, color: isDark ? '#343B36' : '#E4E2DA' }
       },
       hovertemplate: '<b>%{x}</b><br>Revenue: ₹%{y:,.0f}<br>Orders: %{customdata[0]:,}<br>AOV: ₹%{customdata[1]:,}<extra></extra>'
     };
@@ -663,12 +671,12 @@ function renderDashboardCharts(charts) {
       text: satScores.map(s => s.toFixed(2)),
       textposition: 'top center',
       textfont: {
-        color: isDark ? '#F8FAFC' : '#0F172A',
-        size: 11,
-        family: 'Plus Jakarta Sans'
+        color: isDark ? '#F3F0E9' : '#202321',
+        size: 10.5,
+        family: 'Inter, sans-serif'
       },
-      line: { color: '#F59E0B', width: 3, shape: 'spline' },
-      marker: { size: 9, color: '#F59E0B', line: { width: 2, color: '#FFFFFF' } },
+      line: { color: warningAccent, width: 2.5, shape: 'spline' },
+      marker: { size: 7, color: warningAccent, line: { width: 1.5, color: isDark ? '#202522' : '#FFFFFF' } },
       hovertemplate: '<b>%{x}</b><br>CSAT Score: <b>%{y:.2f} / 5.0</b><br>Order Volume: %{customdata:,}<extra></extra>'
     };
 
@@ -678,7 +686,7 @@ function renderDashboardCharts(charts) {
       name: 'SLA Benchmark (4.0)',
       type: 'scatter',
       mode: 'lines',
-      line: { dash: 'dash', color: '#10B981', width: 2 },
+      line: { dash: 'dash', color: successAccent, width: 1.5 },
       hoverinfo: 'name'
     };
 
@@ -711,9 +719,9 @@ function renderDashboardCharts(charts) {
       labels: labels,
       values: values,
       type: 'pie',
-      hole: 0.62,
+      hole: 0.65,
       marker: {
-        colors: ['#6366F1', '#06B6D4', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899']
+        colors: editorialPalette.slice(0, labels.length)
       },
       textinfo: 'percent',
       textposition: 'outside',
@@ -726,9 +734,9 @@ function renderDashboardCharts(charts) {
       showlegend: true,
       annotations: [
         {
-          font: { size: 14, family: 'Plus Jakarta Sans', color: isDark ? '#F8FAFC' : '#0F172A', weight: 'bold' },
+          font: { size: 14, family: 'Manrope, sans-serif', color: isDark ? '#F3F0E9' : '#202321', weight: 800 },
           showarrow: false,
-          text: `<b>${totalCount.toLocaleString()}</b><br><span style="font-size:10px; color:#94A3B8; font-weight:normal;">CUSTOMERS</span>`,
+          text: `<b>${totalCount.toLocaleString()}</b><br><span style="font-size:9px; color:${isDark ? '#A4AAA4' : '#777B76'}; font-weight:600; letter-spacing:0.05em;">CUSTOMERS</span>`,
           x: 0.5,
           y: 0.5
         }
@@ -743,7 +751,7 @@ function renderDashboardCharts(charts) {
     const records = charts.churn_by_persona.records;
     const personas = records.map(r => r.persona);
     const churnScores = records.map(r => typeof r.avg_churn === 'number' ? r.avg_churn : parseFloat(r.avg_churn || 0));
-    const colors = churnScores.map(c => c >= 50 ? '#EF4444' : c >= 35 ? '#F59E0B' : '#10B981');
+    const colors = churnScores.map(c => c >= 55 ? dangerAccent : c >= 40 ? warningAccent : successAccent);
 
     const trace = {
       y: personas,
@@ -754,7 +762,7 @@ function renderDashboardCharts(charts) {
       textposition: 'auto',
       marker: {
         color: colors,
-        line: { width: 1, color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' }
+        line: { width: 1, color: isDark ? '#343B36' : '#E4E2DA' }
       },
       hovertemplate: '<b>%{y}</b><br>Predicted Churn Risk: <b>%{x}%</b><extra></extra>'
     };
@@ -784,15 +792,14 @@ function renderDashboardCharts(charts) {
     const records = charts.cat_revenue.records;
     const categories = records.map(r => r.category || 'General');
     const revenues = records.map(r => r.revenue || 0);
-    const catPalette = ['#8B5CF6', '#6366F1', '#06B6D4', '#10B981', '#F59E0B', '#EC4899', '#3B82F6', '#14B8A6'];
 
     const trace = {
       x: categories,
       y: revenues,
       type: 'bar',
       marker: {
-        color: catPalette.slice(0, categories.length),
-        line: { width: 1, color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' }
+        color: editorialPalette.slice(0, categories.length),
+        line: { width: 1, color: isDark ? '#343B36' : '#E4E2DA' }
       },
       hovertemplate: '<b>%{x}</b><br>Gross Revenue: ₹%{y:,.0f}<extra></extra>'
     };
@@ -806,7 +813,7 @@ function renderDashboardCharts(charts) {
       },
       yaxis: {
         ...defaults.yaxis,
-        title: 'Gross Revenue (INR)',
+        title: 'Gross Turnover (INR)',
         tickprefix: '₹',
         separatethousands: true
       }
