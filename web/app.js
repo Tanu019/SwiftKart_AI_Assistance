@@ -167,7 +167,6 @@ const elements = {
   chatFollowupsBar: document.getElementById('chat-followups-bar'),
   followupsChipsList: document.getElementById('followups-chips-list'),
   starterPromptChips: document.getElementById('starter-prompt-chips'),
-  btnClearChat: document.getElementById('btn-clear-chat'),
 
   // Upload Modal
   modalUpload: document.getElementById('modal-upload'),
@@ -1501,27 +1500,6 @@ function setupEventListeners() {
     elements.chatTextarea.style.height = `${Math.min(elements.chatTextarea.scrollHeight, 120)}px`;
   });
 
-  // Clear Chat History
-  on(elements.btnClearChat, 'click', () => {
-    state.chatHistory = [];
-    if (elements.chatMessagesFlow) {
-      elements.chatMessagesFlow.innerHTML = `
-      <div class="chat-message assistant">
-        <div class="msg-avatar">${ICONS.bot}</div>
-        <div class="msg-body">
-          <div class="msg-author">
-            <span>SwiftKart AI Analyst</span>
-            <span class="msg-time">Ready</span>
-          </div>
-          <div class="msg-content markdown-body">
-            <p>Chat cleared. Ready for your next business inquiry.</p>
-          </div>
-        </div>
-      </div>
-    `;
-    }
-    if (elements.chatFollowupsBar) elements.chatFollowupsBar.style.display = 'none';
-  });
 
   // Upload Modal Handlers
   on(elements.btnOpenUpload, 'click', () => {

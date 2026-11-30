@@ -1,53 +1,62 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SwiftKart AI • Executive Intelligence & Conversational Analytics</title>
-  <meta name="description" content="Instant quick-commerce data analytics dashboard & AI conversational data analyst powered by DuckDB and Groq AI.">
+  <meta name="description"
+    content="Instant quick-commerce data analytics dashboard & AI conversational data analyst powered by DuckDB and Groq AI.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <!-- Plotly.js for interactive visualizations -->
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <!-- Marked.js for AI markdown rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="stylesheet" href="/static/style.css?v=3.6.0">
+  <link rel="stylesheet" href="/static/style.css?v=3.7.0">
 </head>
+
 <body>
   <div class="app-layout">
-    
+
     <!-- Mobile Top Navigation Bar (Visible only on mobile <= 820px) -->
     <header class="mobile-topbar" aria-label="Mobile Header">
       <div class="mobile-topbar-brand">
         <div class="brand-logo-icon-sm" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="8" cy="21" r="1"/>
-            <circle cx="19" cy="21" r="1"/>
-            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
           </svg>
         </div>
         <div class="mobile-brand-title">SwiftKart <span class="accent-text">AI</span></div>
       </div>
       <div class="mobile-topbar-actions">
         <button id="mobile-theme-btn" class="mobile-icon-btn" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1" x2="12" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/>
-            <line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
           </svg>
         </button>
-        <button id="mobile-menu-btn" class="mobile-icon-btn" title="Open Perspective & Info Menu" aria-label="Open Sidebar Menu">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
+        <button id="mobile-menu-btn" class="mobile-icon-btn" title="Open Perspective & Info Menu"
+          aria-label="Open Sidebar Menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="18" x2="21" y2="18" />
           </svg>
         </button>
       </div>
@@ -56,19 +65,21 @@
     <!-- Mobile Segmented Tab Bar (Sticky navigation on mobile) -->
     <nav class="mobile-tabbar" role="tablist" aria-label="Mobile Navigation">
       <button class="mobile-tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="9" rx="1"/>
-          <rect x="14" y="3" width="7" height="5" rx="1"/>
-          <rect x="14" y="12" width="7" height="9" rx="1"/>
-          <rect x="3" y="16" width="7" height="5" rx="1"/>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1" />
+          <rect x="14" y="3" width="7" height="5" rx="1" />
+          <rect x="14" y="12" width="7" height="9" rx="1" />
+          <rect x="3" y="16" width="7" height="5" rx="1" />
         </svg>
         <span>Dashboard</span>
       </button>
       <button class="mobile-tab-btn" data-tab="chat" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="10" rx="2"/>
-          <circle cx="12" cy="5" r="2"/>
-          <path d="M12 7v4"/>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="10" rx="2" />
+          <circle cx="12" cy="5" r="2" />
+          <path d="M12 7v4" />
         </svg>
         <span>AI Analyst</span>
         <span class="mobile-tab-badge">AI</span>
@@ -80,27 +91,26 @@
 
     <!-- ================= LEFT SIDEBAR PANEL (from Image 1) ================= -->
     <aside class="app-sidebar" aria-label="Main Navigation">
-      
+
       <!-- Brand Section -->
       <div class="sidebar-brand-wrapper">
         <div class="brand-logo-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="8" cy="21" r="1"/>
-            <circle cx="19" cy="21" r="1"/>
-            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
           </svg>
         </div>
         <div class="brand-details">
           <div class="brand-title">SwiftKart <span class="accent-text">AI</span></div>
-          <div class="brand-status-badge">
-            <span class="status-pulse-dot" aria-hidden="true"></span>
-            <span>DUCKDB ACTIVE • INDIA HQ</span>
-          </div>
+
         </div>
         <button id="sidebar-close-btn" class="sidebar-close-btn" title="Close Menu" aria-label="Close Sidebar">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
       </div>
@@ -109,23 +119,26 @@
       <div class="sidebar-nav-group">
         <div class="sidebar-section-title">NAVIGATION</div>
         <nav class="sidebar-nav" role="tablist">
-          <button id="tab-dashboard-btn" class="sidebar-nav-btn active" data-tab="dashboard" role="tab" aria-selected="true">
-            <svg class="nav-btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="9" rx="1"/>
-              <rect x="14" y="3" width="7" height="5" rx="1"/>
-              <rect x="14" y="12" width="7" height="9" rx="1"/>
-              <rect x="3" y="16" width="7" height="5" rx="1"/>
+          <button id="tab-dashboard-btn" class="sidebar-nav-btn active" data-tab="dashboard" role="tab"
+            aria-selected="true">
+            <svg class="nav-btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
             </svg>
             <span class="nav-btn-text">Executive Dashboard</span>
           </button>
-          
+
           <button id="tab-chat-btn" class="sidebar-nav-btn" data-tab="chat" role="tab" aria-selected="false">
-            <svg class="nav-btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="10" rx="2"/>
-              <circle cx="12" cy="5" r="2"/>
-              <path d="M12 7v4"/>
-              <line x1="8" y1="16" x2="8.01" y2="16"/>
-              <line x1="16" y1="16" x2="16.01" y2="16"/>
+            <svg class="nav-btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="10" rx="2" />
+              <circle cx="12" cy="5" r="2" />
+              <path d="M12 7v4" />
+              <line x1="8" y1="16" x2="8.01" y2="16" />
+              <line x1="16" y1="16" x2="16.01" y2="16" />
             </svg>
             <span class="nav-btn-text">AI Data Analyst</span>
             <span class="sidebar-badge">GROQ AI</span>
@@ -159,9 +172,10 @@
       <div class="sidebar-role-group">
         <label for="role-select" class="sidebar-section-title">ROLE PERSPECTIVE</label>
         <div class="sidebar-select-container">
-          <svg class="select-prefix-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
+          <svg class="select-prefix-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
           </svg>
           <select id="role-select" aria-label="Role Perspective">
             <option value="Business Head">Business Head</option>
@@ -169,8 +183,9 @@
             <option value="Marketing Manager">Marketing Manager</option>
             <option value="Operations Manager">Operations Manager</option>
           </select>
-          <svg class="select-chevron-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"/>
+          <svg class="select-chevron-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
           </svg>
         </div>
       </div>
@@ -178,26 +193,28 @@
       <!-- Sidebar Utilities & Footer -->
       <div class="sidebar-footer">
         <button id="btn-open-upload" class="sidebar-action-btn" title="Add CSV Dataset">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
           </svg>
           <span>Upload Dataset</span>
         </button>
 
         <button id="theme-toggle-btn" class="sidebar-action-btn" title="Switch Theme">
           <span id="theme-svg-slot">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="5"/>
-              <line x1="12" y1="1" x2="12" y2="3"/>
-              <line x1="12" y1="21" x2="12" y2="23"/>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-              <line x1="1" y1="12" x2="3" y2="12"/>
-              <line x1="21" y1="12" x2="23" y2="12"/>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
             </svg>
           </span>
           <span id="theme-text-lbl">Dark Mode</span>
@@ -208,10 +225,10 @@
 
     <!-- ================= MAIN CONTENT VIEWPORT ================= -->
     <main class="app-main-viewport">
-      
+
       <!-- ================= DASHBOARD TAB (GENUINE EDITORIAL STRUCTURAL REDESIGN) ================= -->
       <section id="view-dashboard" class="view-section active" role="tabpanel">
-        
+
         <!-- ================= 1. EDITORIAL MASTHEAD & COMPACT CONTROL RIBBON ================= -->
         <header class="editorial-masthead">
           <div class="masthead-topline">
@@ -224,10 +241,11 @@
             </div>
             <div class="masthead-actions">
               <button id="btn-export-kpis" class="editorial-action-btn" title="Export current KPI ledger to CSV">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
                 <span>Export Ledger</span>
               </button>
@@ -236,7 +254,8 @@
 
           <div class="masthead-main">
             <h1 class="masthead-headline">Executive Intelligence Ledger</h1>
-            <p class="masthead-dek">Cross-metro turnover ranking, customer cohort attrition dynamics, and high-frequency delivery SLA performance.</p>
+            <p class="masthead-dek">Cross-metro turnover ranking, customer cohort attrition dynamics, and high-frequency
+              delivery SLA performance.</p>
           </div>
 
           <!-- Unobtrusive, Compact Single-Line Filter Ribbon -->
@@ -299,9 +318,10 @@
             </div>
 
             <button id="btn-reset-filters" class="editorial-reset-link" title="Reset all dimensions to default">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                <path d="M3 3v5h5"/>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
               </svg>
               <span>Reset</span>
             </button>
@@ -322,9 +342,10 @@
             </div>
             <button id="btn-ask-briefing" class="dispatch-synthesize-btn">
               <span>Synthesize with AI</span>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"/>
-                <polyline points="12 5 19 12 12 19"/>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
               </svg>
             </button>
           </div>
@@ -361,16 +382,20 @@
 
         <!-- ================= 3. SOPHISTICATED EDITORIAL DATA LEDGER (REPLACING CONVENTIONAL CARDS) ================= -->
         <section class="editorial-data-ledger">
-          
+
           <!-- Tier 1: Hero Financial Anchors (Asymmetric 60/40 Split) -->
           <div class="ledger-hero-tier">
             <!-- Primary Anchor: Gross Revenue (Dominant Visual Prominence) -->
             <div class="hero-stat-block hero-primary" data-kpi="total_revenue">
               <div class="stat-topline">
                 <span class="stat-editorial-label">GROSS TURNOVER LEDGER</span>
-                <button class="kpi-ai-trigger" data-prompt="Analyze the primary drivers behind our gross turnover performance and segment margins" title="Deep Dive with AI">
+                <button class="kpi-ai-trigger"
+                  data-prompt="Analyze the primary drivers behind our gross turnover performance and segment margins"
+                  title="Deep Dive with AI">
                   <span>Analyze Metric</span>
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
               </div>
               <div class="hero-stat-display">
@@ -384,16 +409,20 @@
             <div class="hero-stat-block hero-secondary" data-kpi="total_orders">
               <div class="stat-topline">
                 <span class="stat-editorial-label">COMPLETED ORDER VOLUME</span>
-                <button class="kpi-ai-trigger" data-prompt="Break down order frequency trends across peak delivery hours" title="Deep Dive with AI">
+                <button class="kpi-ai-trigger"
+                  data-prompt="Break down order frequency trends across peak delivery hours" title="Deep Dive with AI">
                   <span>Analyze Metric</span>
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
               </div>
               <div class="hero-stat-display">
                 <div class="hero-numerical-value" id="kpi-orders">100.0K</div>
                 <div class="stat-delta-chip neutral" id="kpi-orders-sub">+8.7% MoM growth</div>
               </div>
-              <p class="stat-caption">Total fulfilled customer transactions across 10 top Indian metropolitan clusters.</p>
+              <p class="stat-caption">Total fulfilled customer transactions across 10 top Indian metropolitan clusters.
+              </p>
             </div>
           </div>
 
@@ -403,7 +432,8 @@
             <div class="sub-stat-unit" data-kpi="active_customers">
               <div class="sub-stat-header">
                 <span class="sub-stat-label">ACTIVE CUSTOMER BASE</span>
-                <button class="kpi-ai-trigger-mini" data-prompt="Which customer personas are acquiring fastest?" title="Ask AI">AI</button>
+                <button class="kpi-ai-trigger-mini" data-prompt="Which customer personas are acquiring fastest?"
+                  title="Ask AI">AI</button>
               </div>
               <div class="sub-stat-value" id="kpi-customers">10,000</div>
               <div class="sub-stat-caption" id="kpi-customers-sub">Across top Indian metros</div>
@@ -413,7 +443,8 @@
             <div class="sub-stat-unit" data-kpi="avg_order_value">
               <div class="sub-stat-header">
                 <span class="sub-stat-label">AVERAGE ORDER VALUE (AOV)</span>
-                <button class="kpi-ai-trigger-mini" data-prompt="Which product categories boost AOV the most?" title="Ask AI">AI</button>
+                <button class="kpi-ai-trigger-mini" data-prompt="Which product categories boost AOV the most?"
+                  title="Ask AI">AI</button>
               </div>
               <div class="sub-stat-value" id="kpi-aov">₹445.43</div>
               <div class="sub-stat-caption" id="kpi-aov-sub">Average basket turnover</div>
@@ -423,7 +454,8 @@
             <div class="sub-stat-unit" data-kpi="repeat_purchase_rate">
               <div class="sub-stat-header">
                 <span class="sub-stat-label">30-DAY REPEAT REORDER RATE</span>
-                <button class="kpi-ai-trigger-mini" data-prompt="What correlates most with repeat purchase loyalty?" title="Ask AI">AI</button>
+                <button class="kpi-ai-trigger-mini" data-prompt="What correlates most with repeat purchase loyalty?"
+                  title="Ask AI">AI</button>
               </div>
               <div class="sub-stat-value" id="kpi-repeat">50.0%</div>
               <div class="sub-stat-caption" id="kpi-repeat-sub">30-day customer reorder rate</div>
@@ -433,7 +465,8 @@
             <div class="sub-stat-unit alert-stat" data-kpi="churn_risk_avg">
               <div class="sub-stat-header">
                 <span class="sub-stat-label">PREDICTED ATTRITION RISK</span>
-                <button class="kpi-ai-trigger-mini" data-prompt="Which cities and segments have highest churn risk?" title="Ask AI">AI</button>
+                <button class="kpi-ai-trigger-mini" data-prompt="Which cities and segments have highest churn risk?"
+                  title="Ask AI">AI</button>
               </div>
               <div class="sub-stat-value text-danger" id="kpi-churn">55.2%</div>
               <div class="sub-stat-caption text-danger" id="kpi-churn-sub">Predicted customer attrition</div>
@@ -450,12 +483,16 @@
               <span class="chart-numeral">01</span>
               <div>
                 <h3 class="chart-editorial-title">Gross Revenue & Order Volume Progression</h3>
-                <p class="chart-editorial-subtitle">Monthly aggregate gross turnover in INR plotted alongside fulfilled transaction volumes across FY25.</p>
+                <p class="chart-editorial-subtitle">Monthly aggregate gross turnover in INR plotted alongside fulfilled
+                  transaction volumes across FY25.</p>
               </div>
             </div>
-            <button class="chart-ai-btn" data-prompt="Analyze the revenue and order volume trends over time and identify peak seasons or anomalies">
+            <button class="chart-ai-btn"
+              data-prompt="Analyze the revenue and order volume trends over time and identify peak seasons or anomalies">
               <span>Query Trajectory</span>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
             </button>
           </div>
           <div id="chart-orders-trend" class="plotly-chart-container full-chart"></div>
@@ -470,12 +507,15 @@
                 <span class="chart-numeral">02</span>
                 <div>
                   <h3 class="chart-editorial-title">Cross-Metro Revenue Ranking</h3>
-                  <p class="chart-editorial-subtitle">City-level turnover distribution with average basket size (AOV) correlation.</p>
+                  <p class="chart-editorial-subtitle">City-level turnover distribution with average basket size (AOV)
+                    correlation.</p>
                 </div>
               </div>
               <button class="chart-ai-btn" data-prompt="Compare city-by-city revenue and order performance">
                 <span>Compare Metros</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </button>
             </div>
             <div id="chart-revenue-city" class="plotly-chart-container"></div>
@@ -488,12 +528,16 @@
                 <span class="chart-numeral">03</span>
                 <div>
                   <h3 class="chart-editorial-title">Fulfillment Window vs. CSAT</h3>
-                  <p class="chart-editorial-subtitle">Customer satisfaction degradation across delivery duration intervals.</p>
+                  <p class="chart-editorial-subtitle">Customer satisfaction degradation across delivery duration
+                    intervals.</p>
                 </div>
               </div>
-              <button class="chart-ai-btn" data-prompt="How severely does delivery delay impact CSAT ratings and customer retention?">
+              <button class="chart-ai-btn"
+                data-prompt="How severely does delivery delay impact CSAT ratings and customer retention?">
                 <span>Analyze SLA</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </button>
             </div>
             <div id="chart-delivery-sat" class="plotly-chart-container"></div>
@@ -514,7 +558,9 @@
               </div>
               <button class="chart-ai-btn" data-prompt="Break down our customer personas and their spending habits">
                 <span>Inspect Mix</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </button>
             </div>
             <div id="chart-persona-dist" class="plotly-chart-container"></div>
@@ -532,7 +578,9 @@
               </div>
               <button class="chart-ai-btn" data-prompt="Which customer personas are at greatest risk of churning?">
                 <span>Assess Churn</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </button>
             </div>
             <div id="chart-churn-persona" class="plotly-chart-container"></div>
@@ -546,12 +594,16 @@
               <span class="chart-numeral">06</span>
               <div>
                 <h3 class="chart-editorial-title">Top Retail Categories by Gross Turnover</h3>
-                <p class="chart-editorial-subtitle">Turnover contribution across quick-commerce product departments in INR.</p>
+                <p class="chart-editorial-subtitle">Turnover contribution across quick-commerce product departments in
+                  INR.</p>
               </div>
             </div>
-            <button class="chart-ai-btn" data-prompt="Which product categories generate the highest revenue and margins?">
+            <button class="chart-ai-btn"
+              data-prompt="Which product categories generate the highest revenue and margins?">
               <span>Category Audit</span>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
             </button>
           </div>
           <div id="chart-category-rev" class="plotly-chart-container full-chart"></div>
@@ -562,17 +614,18 @@
       <!-- ================= CHATBOT TAB ================= -->
       <section id="view-chat" class="view-section" role="tabpanel" style="display: none;">
         <div class="chat-layout">
-          
+
           <!-- Chat Header Banner -->
           <div class="chat-banner">
             <div class="chat-banner-info">
               <div class="chat-avatar-lg">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="11" width="18" height="10" rx="2"/>
-                  <circle cx="12" cy="5" r="2"/>
-                  <path d="M12 7v4"/>
-                  <line x1="8" y1="16" x2="8.01" y2="16"/>
-                  <line x1="16" y1="16" x2="16.01" y2="16"/>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="10" rx="2" />
+                  <circle cx="12" cy="5" r="2" />
+                  <path d="M12 7v4" />
+                  <line x1="8" y1="16" x2="8.01" y2="16" />
+                  <line x1="16" y1="16" x2="16.01" y2="16" />
                 </svg>
               </div>
               <div>
@@ -580,34 +633,30 @@
                 <p class="chat-banner-desc">Natural Language to DuckDB SQL Engine powered by Groq Fast LLM.</p>
               </div>
             </div>
-            <div class="chat-banner-actions">
-              <button id="btn-clear-chat" class="btn-secondary-sm">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"/>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                </svg>
-                <span>Clear History</span>
-              </button>
-            </div>
+
           </div>
 
           <!-- Suggested Starter Prompts Carousel (Clean text, no emojis) -->
           <div class="prompt-chips-wrapper">
             <span class="chips-label">Suggested Questions:</span>
             <div class="prompt-chips-carousel" id="starter-prompt-chips">
-              <button class="chip-prompt-btn" data-query="Which city generated the highest gross revenue and what was the average order value?">
+              <button class="chip-prompt-btn"
+                data-query="Which city generated the highest gross revenue and what was the average order value?">
                 Top revenue city & AOV
               </button>
               <button class="chip-prompt-btn" data-query="Which customer persona has the highest churn risk, and why?">
                 Persona churn risk comparison
               </button>
-              <button class="chip-prompt-btn" data-query="Show me monthly revenue trend and order counts across 2025 as a chart">
+              <button class="chip-prompt-btn"
+                data-query="Show me monthly revenue trend and order counts across 2025 as a chart">
                 Monthly revenue & order trend chart
               </button>
-              <button class="chip-prompt-btn" data-query="What is the impact of delivery delays on customer satisfaction scores?">
+              <button class="chip-prompt-btn"
+                data-query="What is the impact of delivery delays on customer satisfaction scores?">
                 Delivery delay vs CSAT rating
               </button>
-              <button class="chip-prompt-btn" data-query="List top 10 products with highest sales volume in tabular format">
+              <button class="chip-prompt-btn"
+                data-query="List top 10 products with highest sales volume in tabular format">
                 Top 10 products table
               </button>
             </div>
@@ -618,10 +667,11 @@
             <!-- Welcome Assistant Message -->
             <div class="chat-message assistant">
               <div class="msg-avatar">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="11" width="18" height="10" rx="2"/>
-                  <circle cx="12" cy="5" r="2"/>
-                  <path d="M12 7v4"/>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="10" rx="2" />
+                  <circle cx="12" cy="5" r="2" />
+                  <path d="M12 7v4" />
                 </svg>
               </div>
               <div class="msg-body">
@@ -630,8 +680,10 @@
                   <span class="msg-time">Ready</span>
                 </div>
                 <div class="msg-content markdown-body">
-                  <p>Hello! I am your <strong>Enterprise Data Analyst</strong>. I can query over 100,000 transactions, customer demographics, and product catalog data directly in DuckDB.</p>
-                  <p>Ask business questions in plain English to generate SQL queries, plot interactive charts, summarize executive briefings, or output tabular reports.</p>
+                  <p>Hello! I am your <strong>Enterprise Data Analyst</strong>. I can query over 100,000 transactions,
+                    customer demographics, and product catalog data directly in DuckDB.</p>
+                  <p>Ask business questions in plain English to generate SQL queries, plot interactive charts, summarize
+                    executive briefings, or output tabular reports.</p>
                 </div>
               </div>
             </div>
@@ -640,8 +692,9 @@
           <!-- Thinking Bubble Indicator (Hidden by default) -->
           <div id="chat-thinking-indicator" class="chat-message assistant thinking-bubble" style="display: none;">
             <div class="msg-avatar">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
               </svg>
             </div>
             <div class="msg-body">
@@ -662,17 +715,14 @@
           <div class="chat-input-dock">
             <form id="chat-form" class="chat-form">
               <div class="chat-input-row">
-                <textarea 
-                  id="chat-textarea" 
-                  class="chat-textarea"
-                  placeholder="Ask any business question (e.g., 'Compare average order value between Bangalore and Mumbai')..." 
-                  rows="1"
-                  required
-                ></textarea>
+                <textarea id="chat-textarea" class="chat-textarea"
+                  placeholder="Ask any business question (e.g., 'Compare average order value between Bangalore and Mumbai')..."
+                  rows="1" required></textarea>
                 <button type="submit" id="chat-submit-btn" class="chat-send-btn" aria-label="Send query">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                    <polyline points="12 5 19 12 12 19"/>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
                   </svg>
                 </button>
               </div>
@@ -701,13 +751,15 @@
         <button id="btn-close-upload" class="modal-close-btn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="modal-desc">Upload any CSV file to make it instantly queryable by DuckDB and the AI Analyst in real time.</p>
+        <p class="modal-desc">Upload any CSV file to make it instantly queryable by DuckDB and the AI Analyst in real
+          time.</p>
         <div class="drop-zone" id="csv-drop-zone">
           <div class="drop-icon-wrap">
-            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
           </div>
           <p class="drop-text">Drag & drop your CSV file here, or <span class="drop-browse">browse</span></p>
@@ -718,6 +770,7 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=3.6.0"></script>
+  <script src="/static/app.js?v=3.7.0"></script>
 </body>
+
 </html>
