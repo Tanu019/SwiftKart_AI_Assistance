@@ -41,23 +41,23 @@ if (typeof marked !== 'undefined') {
 function formatAssistantMarkdown(text) {
   if (!text) return '';
   let str = String(text);
-  
+
   // 1. Strip all unicode emojis, icons, and warning pictograms
   str = str.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE00}-\u{FE0F}\u{2B50}]/gu, '');
-  
+
   // 2. Ensure section headers have double line breaks before them
   str = str.replace(/([^\n])\s*(###+\s*)/g, '$1\n\n$2');
-  
+
   // 3. Ensure bullet points (•, -, *) have line breaks before them if joined to preceding sentences
   str = str.replace(/([^\n])\s*([•\-\*]\s+)/g, '$1\n\n$2');
-  
+
   // 4. Ensure numbered points (e.g. "SKUs.2. Action:" or "baseline.3. Step:") have line breaks before them
   str = str.replace(/([^\n])\s*(\d+\.\s+\*\*)/g, '$1\n\n$2');
   str = str.replace(/(\.)\s*(\d+\.\s+)/g, '$1\n\n$2');
-  
+
   // 5. Convert bullet character • to markdown standard - for flawless HTML list rendering
   str = str.replace(/^[ \t]*•[ \t]+/gm, '- ');
-  
+
   return str;
 }
 
@@ -186,7 +186,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   try {
     localStorage.setItem('swiftkart_theme', theme);
-  } catch (e) {}
+  } catch (e) { }
 
   const slot = elements.themeSvgSlot || document.getElementById('theme-svg-slot');
   const lbl = elements.themeTextLbl || document.getElementById('theme-text-lbl');
@@ -1102,181 +1102,185 @@ async function sendChatMessage(query) {
           }
           scrollChatToBottom();
         }
-    }
-
-    if (!isStreamActive && !msgEl) {
-      elements.chatThinkingIndicator.style.display = 'none';
-      appendAssistantMessage({
-        type: 'text',
-        content: 'AI Assistant received your inquiry. Please verify that `GROQ_API_KEY` is configured in Render Environment Variables.',
-        follow_ups: ['Which customer persona has the highest churn risk, and why?']
-      });
-    }
-
-  } catch (err) {
-    console.warn('Streaming error, falling back to standard API:', err);
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      elements.chatThinkingIndicator.style.display = 'none';
-      if (!res.ok) throw new Error('Chat API returned an error');
-      const responseData = await res.json();
-      appendAssistantMessage(responseData);
-      if (responseData.content) {
-        state.chatHistory.push({ role: 'assistant', content: responseData.content, type: 'text' });
       }
-    } catch (fallbackErr) {
+
+      if (!isStreamActive && !msgEl) {
+        elements.chatThinkingIndicator.style.display = 'none';
+        appendAssistantMessage({
+          type: 'text',
+          content: 'AI Assistant received your inquiry. Please verify that `GROQ_API_KEY` is configured in Render Environment Variables.',
+          follow_ups: ['Which customer persona has the highest churn risk, and why?']
+        });
+      }
+
+    } catch (err) {
+      console.warn('Streaming error, falling back to standard API:', err);
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        elements.chatThinkingIndicator.style.display = 'none';
+        if (!res.ok) throw new Error('Chat API returned an error');
+        const responseData = await res.json();
+        appendAssistantMessage(responseData);
+        if (responseData.content) {
+          state.chatHistory.push({ role: 'assistant', content: responseData.content, type: 'text' });
+        }
+      } catch (fallbackErr) {
+        elements.chatThinkingIndicator.style.display = 'none';
+        appendAssistantMessage({
+          type: 'text',
+          content: `Failed to get answer: ${fallbackErr.message}. Please verify GROQ_API_KEY.`,
+          follow_ups: []
+        });
+      }
+    } finally {
+      state.isSendingChat = false;
       elements.chatThinkingIndicator.style.display = 'none';
-      appendAssistantMessage({
-        type: 'text',
-        content: `Failed to get answer: ${fallbackErr.message}. Please verify GROQ_API_KEY.`,
-        follow_ups: []
-      });
+      elements.chatTextarea.focus();
     }
-  } finally {
-    state.isSendingChat = false;
-    elements.chatThinkingIndicator.style.display = 'none';
-    elements.chatTextarea.focus();
   }
-}
 
 // -----------------------------------------------------------------------------
 // CSV Download Functionality for Table Results
 // -----------------------------------------------------------------------------
 function downloadRecordsAsCsv(records, filename = 'swiftkart_data.csv') {
-  if (!records || !records.length) return;
-  const keys = Object.keys(records[0]);
-  const csvRows = [keys.join(',')];
+    if (!records || !records.length) return;
+    const keys = Object.keys(records[0]);
+    const csvRows = [keys.join(',')];
 
-  records.forEach(row => {
-    const values = keys.map(k => {
-      const escaped = ('' + (row[k] !== null && row[k] !== undefined ? row[k] : '')).replace(/"/g, '""');
-      return `"${escaped}"`;
-    });
-    csvRows.push(values.join(','));
-  });
-
-  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.setAttribute('href', url);
-  a.setAttribute('download', filename);
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
-
-// -----------------------------------------------------------------------------
-// CSV Upload Handler (Zero Emojis)
-// -----------------------------------------------------------------------------
-async function handleCsvUpload(file) {
-  if (!file || !file.name.endsWith('.csv')) {
-    elements.uploadStatusMsg.textContent = 'Please upload a valid .csv file';
-    elements.uploadStatusMsg.style.color = '#EF4444';
-    return;
-  }
-
-  elements.uploadStatusMsg.textContent = 'Registering table into DuckDB Datalake...';
-  elements.uploadStatusMsg.style.color = '#6366F1';
-
-  const formData = new FormData();
-  formData.append('file', file);
-
-  try {
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-      body: formData
+    records.forEach(row => {
+      const values = keys.map(k => {
+        const escaped = ('' + (row[k] !== null && row[k] !== undefined ? row[k] : '')).replace(/"/g, '""');
+        return `"${escaped}"`;
+      });
+      csvRows.push(values.join(','));
     });
 
-    if (!res.ok) throw new Error('Upload failed');
-    const data = await res.json();
-
-    elements.uploadStatusMsg.textContent = `Successfully registered table "${data.table_name}" (${data.rows} rows)!`;
-    elements.uploadStatusMsg.style.color = '#10B981';
-
-    // Invalidate client analytics cache so fresh data is rendered
-    analyticsCache.clear();
-
-    setTimeout(() => {
-      elements.modalUpload.style.display = 'none';
-      initFilters();
-      fetchAnalytics();
-    }, 1500);
-
-  } catch (err) {
-    elements.uploadStatusMsg.textContent = `Upload failed: ${err.message}`;
-    elements.uploadStatusMsg.style.color = '#EF4444';
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', filename);
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   }
-}
 
-// -----------------------------------------------------------------------------
-// Event Listeners Setup
-// -----------------------------------------------------------------------------
-function setupEventListeners() {
+  // -----------------------------------------------------------------------------
+  // CSV Upload Handler (Zero Emojis)
+  // -----------------------------------------------------------------------------
+  async function handleCsvUpload(file) {
+    if (!file || !file.name.endsWith('.csv')) {
+      elements.uploadStatusMsg.textContent = 'Please upload a valid .csv file';
+      elements.uploadStatusMsg.style.color = '#EF4444';
+      return;
+    }
+
+    elements.uploadStatusMsg.textContent = 'Registering table into DuckDB Datalake...';
+    elements.uploadStatusMsg.style.color = '#6366F1';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!res.ok) throw new Error('Upload failed');
+      const data = await res.json();
+
+      elements.uploadStatusMsg.textContent = `Successfully registered table "${data.table_name}" (${data.rows} rows)!`;
+      elements.uploadStatusMsg.style.color = '#10B981';
+
+      // Invalidate client analytics cache so fresh data is rendered
+      analyticsCache.clear();
+
+      setTimeout(() => {
+        elements.modalUpload.style.display = 'none';
+        initFilters();
+        fetchAnalytics();
+      }, 1500);
+
+    } catch (err) {
+      elements.uploadStatusMsg.textContent = `Upload failed: ${err.message}`;
+      elements.uploadStatusMsg.style.color = '#EF4444';
+    }
+  }
+
+  // -----------------------------------------------------------------------------
+  // Event Listeners Setup
+  // -----------------------------------------------------------------------------
+  function setupEventListeners() {
+  const on = (el, event, fn) => {
+    if (el) el.addEventListener(event, fn);
+  };
+
   // Theme Toggle
-  elements.themeToggleBtn.addEventListener('click', toggleTheme);
+  on(elements.themeToggleBtn, 'click', toggleTheme);
 
   // Tab Navigation in Left Sidebar
-  elements.tabDashboardBtn.addEventListener('click', () => switchTab('dashboard'));
-  elements.tabChatBtn.addEventListener('click', () => switchTab('chat'));
+  on(elements.tabDashboardBtn, 'click', () => switchTab('dashboard'));
+  on(elements.tabChatBtn, 'click', () => switchTab('chat'));
 
   // Role Selector in Left Sidebar
-  elements.roleSelect.addEventListener('change', (e) => {
+  on(elements.roleSelect, 'change', (e) => {
     state.role = e.target.value;
     updateActiveFilterChips();
     fetchAnalytics();
   });
 
   // Filter Selects
-  elements.filterCity.addEventListener('change', (e) => {
+  on(elements.filterCity, 'change', (e) => {
     state.filters.city = e.target.value;
     updateActiveFilterChips();
     fetchAnalytics();
   });
 
-  elements.filterPersona.addEventListener('change', (e) => {
+  on(elements.filterPersona, 'change', (e) => {
     state.filters.persona = e.target.value;
     updateActiveFilterChips();
     fetchAnalytics();
   });
 
-  elements.filterTimeType.addEventListener('change', (e) => {
+  on(elements.filterTimeType, 'change', (e) => {
     const val = e.target.value;
     state.filters.time_filter_type = val;
 
     if (val === 'Month') {
-      elements.monthContainer.style.display = 'flex';
-      elements.quarterContainer.style.display = 'none';
+      if (elements.monthContainer) elements.monthContainer.style.display = 'flex';
+      if (elements.quarterContainer) elements.quarterContainer.style.display = 'none';
     } else if (val === 'Quarter') {
-      elements.monthContainer.style.display = 'none';
-      elements.quarterContainer.style.display = 'flex';
+      if (elements.monthContainer) elements.monthContainer.style.display = 'none';
+      if (elements.quarterContainer) elements.quarterContainer.style.display = 'flex';
     } else {
-      elements.monthContainer.style.display = 'none';
-      elements.quarterContainer.style.display = 'none';
+      if (elements.monthContainer) elements.monthContainer.style.display = 'none';
+      if (elements.quarterContainer) elements.quarterContainer.style.display = 'none';
     }
 
     updateActiveFilterChips();
     fetchAnalytics();
   });
 
-  elements.filterMonth.addEventListener('change', (e) => {
+  on(elements.filterMonth, 'change', (e) => {
     state.filters.selected_month = e.target.value;
     updateActiveFilterChips();
     fetchAnalytics();
   });
 
-  elements.filterQuarter.addEventListener('change', (e) => {
+  on(elements.filterQuarter, 'change', (e) => {
     state.filters.selected_quarter = e.target.value;
     updateActiveFilterChips();
     fetchAnalytics();
   });
 
   // Reset Filters Button
-  elements.btnResetFilters.addEventListener('click', resetFilters);
+  on(elements.btnResetFilters, 'click', resetFilters);
 
   // Quick Preset Time Pills in Command Header
   if (elements.quickPresetPills) {
@@ -1292,23 +1296,23 @@ function setupEventListeners() {
 
       if (filterType === 'total') {
         state.filters.time_filter_type = 'Total';
-        elements.filterTimeType.value = 'Total';
-        elements.monthContainer.style.display = 'none';
-        elements.quarterContainer.style.display = 'none';
+        if (elements.filterTimeType) elements.filterTimeType.value = 'Total';
+        if (elements.monthContainer) elements.monthContainer.style.display = 'none';
+        if (elements.quarterContainer) elements.quarterContainer.style.display = 'none';
       } else if (filterType === 'quarter') {
         state.filters.time_filter_type = 'Quarter';
         state.filters.selected_quarter = filterVal;
-        elements.filterTimeType.value = 'Quarter';
-        elements.quarterContainer.style.display = 'flex';
-        elements.monthContainer.style.display = 'none';
-        elements.filterQuarter.value = filterVal;
+        if (elements.filterTimeType) elements.filterTimeType.value = 'Quarter';
+        if (elements.quarterContainer) elements.quarterContainer.style.display = 'flex';
+        if (elements.monthContainer) elements.monthContainer.style.display = 'none';
+        if (elements.filterQuarter) elements.filterQuarter.value = filterVal;
       } else if (filterType === 'month') {
         state.filters.time_filter_type = 'Month';
         state.filters.selected_month = filterVal;
-        elements.filterTimeType.value = 'Month';
-        elements.monthContainer.style.display = 'flex';
-        elements.quarterContainer.style.display = 'none';
-        elements.filterMonth.value = filterVal;
+        if (elements.filterTimeType) elements.filterTimeType.value = 'Month';
+        if (elements.monthContainer) elements.monthContainer.style.display = 'flex';
+        if (elements.quarterContainer) elements.quarterContainer.style.display = 'none';
+        if (elements.filterMonth) elements.filterMonth.value = filterVal;
       }
 
       updateActiveFilterChips();
@@ -1345,7 +1349,7 @@ function setupEventListeners() {
       ];
       chartIds.forEach(id => {
         const container = document.getElementById(id);
-        if (container && container.data) {
+        if (container && container.data && typeof Plotly !== 'undefined') {
           Plotly.Plots.resize(container);
         }
       });
@@ -1353,7 +1357,7 @@ function setupEventListeners() {
   });
 
   // Deep Dive from Briefing
-  elements.btnAskBriefing.addEventListener('click', () => {
+  on(elements.btnAskBriefing, 'click', () => {
     switchTab('chat');
     sendChatMessage(`Provide a detailed strategic briefing for our ${state.role} based on current performance and high churn cities.`);
   });
@@ -1381,7 +1385,7 @@ function setupEventListeners() {
   });
 
   // Starter Prompt Chips in Chat
-  elements.starterPromptChips.addEventListener('click', (e) => {
+  on(elements.starterPromptChips, 'click', (e) => {
     const chip = e.target.closest('.chip-prompt-btn');
     if (chip) {
       const query = chip.getAttribute('data-query');
@@ -1392,8 +1396,9 @@ function setupEventListeners() {
   });
 
   // Chat Form Submission
-  elements.chatForm.addEventListener('submit', (e) => {
+  on(elements.chatForm, 'submit', (e) => {
     e.preventDefault();
+    if (!elements.chatTextarea) return;
     const query = elements.chatTextarea.value.trim();
     if (query) {
       sendChatMessage(query);
@@ -1401,23 +1406,27 @@ function setupEventListeners() {
   });
 
   // Enter to send, Shift+Enter for newline
-  elements.chatTextarea.addEventListener('keydown', (e) => {
+  on(elements.chatTextarea, 'keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      elements.chatForm.dispatchEvent(new Event('submit'));
+      if (elements.chatForm) {
+        elements.chatForm.dispatchEvent(new Event('submit'));
+      }
     }
   });
 
   // Auto-resize chat textarea
-  elements.chatTextarea.addEventListener('input', () => {
+  on(elements.chatTextarea, 'input', () => {
+    if (!elements.chatTextarea) return;
     elements.chatTextarea.style.height = 'auto';
     elements.chatTextarea.style.height = `${Math.min(elements.chatTextarea.scrollHeight, 120)}px`;
   });
 
   // Clear Chat History
-  elements.btnClearChat.addEventListener('click', () => {
+  on(elements.btnClearChat, 'click', () => {
     state.chatHistory = [];
-    elements.chatMessagesFlow.innerHTML = `
+    if (elements.chatMessagesFlow) {
+      elements.chatMessagesFlow.innerHTML = `
       <div class="chat-message assistant">
         <div class="msg-avatar">${ICONS.bot}</div>
         <div class="msg-body">
@@ -1431,114 +1440,116 @@ function setupEventListeners() {
         </div>
       </div>
     `;
-    elements.chatFollowupsBar.style.display = 'none';
+    }
+    if (elements.chatFollowupsBar) elements.chatFollowupsBar.style.display = 'none';
   });
 
   // Upload Modal Handlers
-  elements.btnOpenUpload.addEventListener('click', () => {
-    elements.modalUpload.style.display = 'flex';
-    elements.uploadStatusMsg.textContent = '';
+  on(elements.btnOpenUpload, 'click', () => {
+    if (elements.modalUpload) elements.modalUpload.style.display = 'flex';
+    if (elements.uploadStatusMsg) elements.uploadStatusMsg.textContent = '';
   });
 
-  elements.btnCloseUpload.addEventListener('click', () => {
-    elements.modalUpload.style.display = 'none';
+  on(elements.btnCloseUpload, 'click', () => {
+    if (elements.modalUpload) elements.modalUpload.style.display = 'none';
   });
 
-  elements.csvDropZone.addEventListener('click', () => {
-    elements.csvFileInput.click();
+  on(elements.csvDropZone, 'click', () => {
+    if (elements.csvFileInput) elements.csvFileInput.click();
   });
 
-  elements.csvFileInput.addEventListener('change', (e) => {
-    if (e.target.files.length) {
+  on(elements.csvFileInput, 'change', (e) => {
+    if (e.target.files && e.target.files.length) {
       handleCsvUpload(e.target.files[0]);
     }
   });
 
-  // Drag and drop for upload
-  ['dragenter', 'dragover'].forEach(eventName => {
-    elements.csvDropZone.addEventListener(eventName, (e) => {
-      e.preventDefault();
-      elements.csvDropZone.classList.add('dragover');
+  if (elements.csvDropZone) {
+    ['dragenter', 'dragover'].forEach(eventName => {
+      elements.csvDropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        elements.csvDropZone.classList.add('dragover');
+      });
     });
-  });
 
-  ['dragleave', 'drop'].forEach(eventName => {
-    elements.csvDropZone.addEventListener(eventName, (e) => {
-      e.preventDefault();
-      elements.csvDropZone.classList.remove('dragover');
+    ['dragleave', 'drop'].forEach(eventName => {
+      elements.csvDropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        elements.csvDropZone.classList.remove('dragover');
+      });
     });
-  });
 
-  elements.csvDropZone.addEventListener('drop', (e) => {
-    const dt = e.dataTransfer;
-    if (dt && dt.files.length) {
-      handleCsvUpload(dt.files[0]);
-    }
-  });
-  // Bulletproof Global Click Delegation
-  document.addEventListener('click', (e) => {
-    // 1. Tab Navigation: Any element with data-tab
-    const tabBtn = e.target.closest('[data-tab]');
-    if (tabBtn) {
-      const tabName = tabBtn.getAttribute('data-tab');
-      if (tabName) {
-        switchTab(tabName);
+    elements.csvDropZone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      if (dt && dt.files && dt.files.length) {
+        handleCsvUpload(dt.files[0]);
       }
-      return;
-    }
+    });
+  }
+    // Bulletproof Global Click Delegation
+    document.addEventListener('click', (e) => {
+      // 1. Tab Navigation: Any element with data-tab
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        const tabName = tabBtn.getAttribute('data-tab');
+        if (tabName) {
+          switchTab(tabName);
+        }
+        return;
+      }
 
-    // 2. Deep Dive / Ask AI from Briefing & Cards
-    const aiTrigger = e.target.closest('#btn-ask-briefing, .briefing-action-btn, .kpi-ai-trigger, .chart-ai-btn');
-    if (aiTrigger) {
-      const prompt = aiTrigger.getAttribute('data-prompt') || 
-        `Provide a detailed strategic briefing for our ${state.role} based on current performance and high churn cities.`;
-      switchTab('chat');
-      sendChatMessage(prompt);
-      return;
-    }
-
-    // 3. Follow-up / Starter chips
-    const promptChip = e.target.closest('.chip-prompt-btn, .followup-chip');
-    if (promptChip) {
-      const q = promptChip.getAttribute('data-query') || promptChip.textContent.trim();
-      if (q) {
+      // 2. Deep Dive / Ask AI from Briefing & Cards
+      const aiTrigger = e.target.closest('#btn-ask-briefing, .briefing-action-btn, .kpi-ai-trigger, .chart-ai-btn');
+      if (aiTrigger) {
+        const prompt = aiTrigger.getAttribute('data-prompt') ||
+          `Provide a detailed strategic briefing for our ${state.role} based on current performance and high churn cities.`;
         switchTab('chat');
-        sendChatMessage(q);
+        sendChatMessage(prompt);
+        return;
       }
-      return;
+
+      // 3. Follow-up / Starter chips
+      const promptChip = e.target.closest('.chip-prompt-btn, .followup-chip');
+      if (promptChip) {
+        const q = promptChip.getAttribute('data-query') || promptChip.textContent.trim();
+        if (q) {
+          switchTab('chat');
+          sendChatMessage(q);
+        }
+        return;
+      }
+    });
+  }
+
+  // -----------------------------------------------------------------------------
+  // App Initialization (Immediate Execution with DOM ready guard)
+  // -----------------------------------------------------------------------------
+  function initApp() {
+    try {
+      applyTheme(state.theme);
+    } catch (err) {
+      console.error('applyTheme error:', err);
     }
-  });
-}
+    try {
+      setupEventListeners();
+    } catch (err) {
+      console.error('setupEventListeners error:', err);
+    }
+    try {
+      initFilters();
+    } catch (err) {
+      console.error('initFilters error:', err);
+    }
+    try {
+      fetchAnalytics();
+    } catch (err) {
+      console.error('fetchAnalytics error:', err);
+    }
+  }
 
-// -----------------------------------------------------------------------------
-// App Initialization (Immediate Execution with DOM ready guard)
-// -----------------------------------------------------------------------------
-function initApp() {
-  try {
-    applyTheme(state.theme);
-  } catch (err) {
-    console.error('applyTheme error:', err);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    // DOM is already ready
+    initApp();
   }
-  try {
-    setupEventListeners();
-  } catch (err) {
-    console.error('setupEventListeners error:', err);
-  }
-  try {
-    initFilters();
-  } catch (err) {
-    console.error('initFilters error:', err);
-  }
-  try {
-    fetchAnalytics();
-  } catch (err) {
-    console.error('fetchAnalytics error:', err);
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initApp);
-} else {
-  // DOM is already ready
-  initApp();
-}
