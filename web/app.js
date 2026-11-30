@@ -5,9 +5,16 @@
  */
 
 // Application State
+let initialTheme = 'dark';
+try {
+  initialTheme = localStorage.getItem('swiftkart_theme') || 'dark';
+} catch (e) {
+  initialTheme = 'dark';
+}
+
 const state = {
   currentTab: 'dashboard',
-  theme: localStorage.getItem('swiftkart_theme') || 'dark',
+  theme: initialTheme,
   role: 'Business Head',
   filters: {
     city: 'All',
@@ -176,15 +183,19 @@ const elements = {
 // -----------------------------------------------------------------------------
 function applyTheme(theme) {
   state.theme = theme;
-  elements.html.setAttribute('data-theme', theme);
-  localStorage.setItem('swiftkart_theme', theme);
+  document.documentElement.setAttribute('data-theme', theme);
+  try {
+    localStorage.setItem('swiftkart_theme', theme);
+  } catch (e) {}
 
-  if (theme === 'dark') {
-    elements.themeSvgSlot.innerHTML = ICONS.sun;
-    elements.themeTextLbl.textContent = 'Light Mode';
-  } else {
-    elements.themeSvgSlot.innerHTML = ICONS.moon;
-    elements.themeTextLbl.textContent = 'Dark Mode';
+  const slot = elements.themeSvgSlot || document.getElementById('theme-svg-slot');
+  const lbl = elements.themeTextLbl || document.getElementById('theme-text-lbl');
+
+  if (slot) {
+    slot.innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
+  }
+  if (lbl) {
+    lbl.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
   }
 
   // Re-render dashboard charts with updated theme palette if data exists
@@ -203,27 +214,29 @@ function toggleTheme() {
 // -----------------------------------------------------------------------------
 function switchTab(tab) {
   state.currentTab = tab;
-  if (tab === 'dashboard') {
-    elements.tabDashboardBtn.classList.add('active');
-    elements.tabDashboardBtn.setAttribute('aria-selected', 'true');
-    elements.tabChatBtn.classList.remove('active');
-    elements.tabChatBtn.setAttribute('aria-selected', 'false');
+  const tabDash = elements.tabDashboardBtn || document.getElementById('tab-dashboard-btn');
+  const tabChat = elements.tabChatBtn || document.getElementById('tab-chat-btn');
+  const viewDash = elements.viewDashboard || document.getElementById('view-dashboard');
+  const viewChat = elements.viewChat || document.getElementById('view-chat');
 
-    elements.viewDashboard.style.display = 'flex';
-    elements.viewChat.style.display = 'none';
+  if (tab === 'dashboard') {
+    if (tabDash) { tabDash.classList.add('active'); tabDash.setAttribute('aria-selected', 'true'); }
+    if (tabChat) { tabChat.classList.remove('active'); tabChat.setAttribute('aria-selected', 'false'); }
+
+    if (viewDash) viewDash.style.display = 'flex';
+    if (viewChat) viewChat.style.display = 'none';
 
     // Trigger window resize for Plotly responsiveness
     window.dispatchEvent(new Event('resize'));
   } else {
-    elements.tabChatBtn.classList.add('active');
-    elements.tabChatBtn.setAttribute('aria-selected', 'true');
-    elements.tabDashboardBtn.classList.remove('active');
-    elements.tabDashboardBtn.setAttribute('aria-selected', 'false');
+    if (tabChat) { tabChat.classList.add('active'); tabChat.setAttribute('aria-selected', 'true'); }
+    if (tabDash) { tabDash.classList.remove('active'); tabDash.setAttribute('aria-selected', 'false'); }
 
-    elements.viewDashboard.style.display = 'none';
-    elements.viewChat.style.display = 'flex';
+    if (viewDash) viewDash.style.display = 'none';
+    if (viewChat) viewChat.style.display = 'flex';
 
-    elements.chatTextarea.focus();
+    const textarea = elements.chatTextarea || document.getElementById('chat-textarea');
+    if (textarea) textarea.focus();
     scrollChatToBottom();
   }
 }
@@ -333,66 +346,93 @@ function resetFilters() {
 const analyticsCache = new Map();
 
 function renderAnalyticsData(data) {
+  if (!data) return;
+
   // 1. Update KPIs
-  if (data.kpis) {
-    state.lastKpiData = data.kpis;
-    elements.kpiRevenue.textContent = data.kpis.total_revenue.formatted;
-    elements.kpiRevenueSub.textContent = data.kpis.total_revenue.sub;
+  try {
+    if (data.kpis) {
+      state.lastKpiData = data.kpis;
+      if (elements.kpiRevenue && data.kpis.total_revenue) {
+        elements.kpiRevenue.textContent = data.kpis.total_revenue.formatted;
+        elements.kpiRevenueSub.textContent = data.kpis.total_revenue.sub;
+      }
+      if (elements.kpiOrders && data.kpis.total_orders) {
+        elements.kpiOrders.textContent = data.kpis.total_orders.formatted;
+        elements.kpiOrdersSub.textContent = data.kpis.total_orders.sub;
+      }
+      if (elements.kpiCustomers && data.kpis.active_customers) {
+        elements.kpiCustomers.textContent = data.kpis.active_customers.formatted;
+        elements.kpiCustomersSub.textContent = data.kpis.active_customers.sub;
+      }
+      if (elements.kpiAov && data.kpis.avg_order_value) {
+        elements.kpiAov.textContent = data.kpis.avg_order_value.formatted;
+        elements.kpiAovSub.textContent = data.kpis.avg_order_value.sub;
+      }
+      if (elements.kpiRepeat && data.kpis.repeat_purchase_rate) {
+        elements.kpiRepeat.textContent = data.kpis.repeat_purchase_rate.formatted;
+        elements.kpiRepeatSub.textContent = data.kpis.repeat_purchase_rate.sub;
+      }
+      if (elements.kpiChurn && data.kpis.churn_risk_avg) {
+        elements.kpiChurn.textContent = data.kpis.churn_risk_avg.formatted;
+        elements.kpiChurnSub.textContent = data.kpis.churn_risk_avg.sub;
+      }
 
-    elements.kpiOrders.textContent = data.kpis.total_orders.formatted;
-    elements.kpiOrdersSub.textContent = data.kpis.total_orders.sub;
+      // Update progress bar widths dynamically
+      const fillRev = document.querySelector('.kpi-card[data-kpi="total_revenue"] .kpi-progress-fill');
+      if (fillRev) fillRev.style.width = '88%';
 
-    elements.kpiCustomers.textContent = data.kpis.active_customers.formatted;
-    elements.kpiCustomersSub.textContent = data.kpis.active_customers.sub;
+      const fillOrders = document.querySelector('.kpi-card[data-kpi="total_orders"] .kpi-progress-fill');
+      if (fillOrders) fillOrders.style.width = '82%';
 
-    elements.kpiAov.textContent = data.kpis.avg_order_value.formatted;
-    elements.kpiAovSub.textContent = data.kpis.avg_order_value.sub;
+      const fillCust = document.querySelector('.kpi-card[data-kpi="active_customers"] .kpi-progress-fill');
+      if (fillCust) fillCust.style.width = '75%';
 
-    elements.kpiRepeat.textContent = data.kpis.repeat_purchase_rate.formatted;
-    elements.kpiRepeatSub.textContent = data.kpis.repeat_purchase_rate.sub;
+      const fillAov = document.querySelector('.kpi-card[data-kpi="avg_order_value"] .kpi-progress-fill');
+      if (fillAov) fillAov.style.width = '68%';
 
-    elements.kpiChurn.textContent = data.kpis.churn_risk_avg.formatted;
-    elements.kpiChurnSub.textContent = data.kpis.churn_risk_avg.sub;
+      const fillRepeat = document.querySelector('.kpi-card[data-kpi="repeat_purchase_rate"] .kpi-progress-fill');
+      if (fillRepeat) {
+        const rateVal = parseFloat(data.kpis.repeat_purchase_rate.raw || 65);
+        fillRepeat.style.width = `${Math.min(100, Math.max(10, rateVal))}%`;
+      }
 
-    // Update progress bar widths dynamically
-    const fillRev = document.querySelector('.kpi-card[data-kpi="total_revenue"] .kpi-progress-fill');
-    if (fillRev) fillRev.style.width = '88%';
-
-    const fillOrders = document.querySelector('.kpi-card[data-kpi="total_orders"] .kpi-progress-fill');
-    if (fillOrders) fillOrders.style.width = '82%';
-
-    const fillCust = document.querySelector('.kpi-card[data-kpi="active_customers"] .kpi-progress-fill');
-    if (fillCust) fillCust.style.width = '75%';
-
-    const fillAov = document.querySelector('.kpi-card[data-kpi="avg_order_value"] .kpi-progress-fill');
-    if (fillAov) fillAov.style.width = '68%';
-
-    const fillRepeat = document.querySelector('.kpi-card[data-kpi="repeat_purchase_rate"] .kpi-progress-fill');
-    if (fillRepeat) {
-      const rateVal = parseFloat(data.kpis.repeat_purchase_rate.val || 65);
-      fillRepeat.style.width = `${Math.min(100, Math.max(10, rateVal))}%`;
+      const fillChurn = document.querySelector('.kpi-card[data-kpi="churn_risk_avg"] .kpi-progress-fill');
+      if (fillChurn) {
+        const churnVal = parseFloat(data.kpis.churn_risk_avg.raw || 55);
+        fillChurn.style.width = `${Math.min(100, Math.max(10, churnVal))}%`;
+      }
     }
-
-    const fillChurn = document.querySelector('.kpi-card[data-kpi="churn_risk_avg"] .kpi-progress-fill');
-    if (fillChurn) {
-      const churnVal = parseFloat(data.kpis.churn_risk_avg.val || 55);
-      fillChurn.style.width = `${Math.min(100, Math.max(10, churnVal))}%`;
-    }
+  } catch (kpiErr) {
+    console.error('KPI update error:', kpiErr);
   }
 
   // 2. Update Briefing
-  if (data.briefing) {
-    elements.briefingRoleLabel.textContent = `Executive Briefing • ${state.role}`;
-    elements.briefingAttention.textContent = data.briefing.needs_attention;
-    elements.briefingWatch.textContent = data.briefing.watch;
-    elements.briefingPositive.textContent = data.briefing.positive;
-    elements.briefingPriority.textContent = data.briefing.priority;
+  try {
+    if (data.briefing) {
+      const roleLabel = elements.briefingRoleLabel || document.getElementById('briefing-role-label');
+      const att = elements.briefingAttention || document.getElementById('briefing-attention');
+      const wtc = elements.briefingWatch || document.getElementById('briefing-watch');
+      const pos = elements.briefingPositive || document.getElementById('briefing-positive');
+      const pri = elements.briefingPriority || document.getElementById('briefing-priority');
+
+      if (roleLabel) roleLabel.textContent = `Executive Briefing • ${state.role}`;
+      if (att) att.textContent = data.briefing.needs_attention || 'Operating within normal thresholds.';
+      if (wtc) wtc.textContent = data.briefing.watch || 'Continue tracking regional order volume.';
+      if (pos) pos.textContent = data.briefing.positive || 'Gross volume and CSAT metrics remain healthy.';
+      if (pri) pri.textContent = data.briefing.priority || 'Execute seasonal marketing and customer retention plans.';
+    }
+  } catch (briefErr) {
+    console.error('Briefing update error:', briefErr);
   }
 
   // 3. Render Dashboard Charts
-  if (data.charts) {
-    state.lastChartsData = data.charts;
-    renderDashboardCharts(data.charts);
+  try {
+    if (data.charts) {
+      state.lastChartsData = data.charts;
+      renderDashboardCharts(data.charts);
+    }
+  } catch (chartErr) {
+    console.error('Chart update error:', chartErr);
   }
 }
 
@@ -467,6 +507,12 @@ function getPlotlyLayoutDefaults() {
 }
 
 function renderDashboardCharts(charts) {
+  if (!charts) return;
+  if (typeof Plotly === 'undefined') {
+    console.warn('Plotly is not loaded yet, retrying in 250ms...');
+    setTimeout(() => renderDashboardCharts(charts), 250);
+    return;
+  }
   const defaults = getPlotlyLayoutDefaults();
   const isDark = state.theme === 'dark';
   const config = { responsive: true, displayModeBar: false };
@@ -1429,14 +1475,70 @@ function setupEventListeners() {
       handleCsvUpload(dt.files[0]);
     }
   });
+  // Bulletproof Global Click Delegation
+  document.addEventListener('click', (e) => {
+    // 1. Tab Navigation: Any element with data-tab
+    const tabBtn = e.target.closest('[data-tab]');
+    if (tabBtn) {
+      const tabName = tabBtn.getAttribute('data-tab');
+      if (tabName) {
+        switchTab(tabName);
+      }
+      return;
+    }
+
+    // 2. Deep Dive / Ask AI from Briefing & Cards
+    const aiTrigger = e.target.closest('#btn-ask-briefing, .briefing-action-btn, .kpi-ai-trigger, .chart-ai-btn');
+    if (aiTrigger) {
+      const prompt = aiTrigger.getAttribute('data-prompt') || 
+        `Provide a detailed strategic briefing for our ${state.role} based on current performance and high churn cities.`;
+      switchTab('chat');
+      sendChatMessage(prompt);
+      return;
+    }
+
+    // 3. Follow-up / Starter chips
+    const promptChip = e.target.closest('.chip-prompt-btn, .followup-chip');
+    if (promptChip) {
+      const q = promptChip.getAttribute('data-query') || promptChip.textContent.trim();
+      if (q) {
+        switchTab('chat');
+        sendChatMessage(q);
+      }
+      return;
+    }
+  });
 }
 
 // -----------------------------------------------------------------------------
-// App Initialization
+// App Initialization (Immediate Execution with DOM ready guard)
 // -----------------------------------------------------------------------------
-document.addEventListener('DOMContentLoaded', () => {
-  applyTheme(state.theme);
-  setupEventListeners();
-  initFilters();
-  fetchAnalytics();
-});
+function initApp() {
+  try {
+    applyTheme(state.theme);
+  } catch (err) {
+    console.error('applyTheme error:', err);
+  }
+  try {
+    setupEventListeners();
+  } catch (err) {
+    console.error('setupEventListeners error:', err);
+  }
+  try {
+    initFilters();
+  } catch (err) {
+    console.error('initFilters error:', err);
+  }
+  try {
+    fetchAnalytics();
+  } catch (err) {
+    console.error('fetchAnalytics error:', err);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  // DOM is already ready
+  initApp();
+}
