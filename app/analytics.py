@@ -111,9 +111,12 @@ def apply_global_filters(dataframes, filters):
         filtered[name] = f_df
         
     # Also sync order_items if orders are filtered
-    if "orders" in filtered and "order_items" in filtered and not filtered["orders"].empty:
-        valid_order_ids = set(filtered["orders"]["order_id"])
-        filtered["order_items"] = filtered["order_items"][filtered["order_items"]["order_id"].isin(valid_order_ids)]
+    if "orders" in filtered and "order_items" in filtered:
+        if filtered["orders"].empty:
+            filtered["order_items"] = filtered["order_items"].iloc[0:0]
+        else:
+            valid_order_ids = set(filtered["orders"]["order_id"])
+            filtered["order_items"] = filtered["order_items"][filtered["order_items"]["order_id"].isin(valid_order_ids)]
         
     return filtered
 

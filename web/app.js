@@ -170,7 +170,6 @@ const elements = {
 
   // Upload Modal
   modalUpload: document.getElementById('modal-upload'),
-  btnOpenUpload: document.getElementById('btn-open-upload'),
   btnCloseUpload: document.getElementById('btn-close-upload'),
   csvDropZone: document.getElementById('csv-drop-zone'),
   csvFileInput: document.getElementById('csv-file-input'),
@@ -361,6 +360,18 @@ function updateActiveFilterChips() {
   }
 }
 
+function syncPresetPills() {
+  document.querySelectorAll('.preset-pill-btn').forEach(btn => {
+    const fType = btn.getAttribute('data-filter');
+    const fVal = btn.getAttribute('data-val');
+    const isActive =
+      (state.filters.time_filter_type === 'Total' && fType === 'total') ||
+      (state.filters.time_filter_type === 'Quarter' && fType === 'quarter' && state.filters.selected_quarter === fVal) ||
+      (state.filters.time_filter_type === 'Month' && fType === 'month' && state.filters.selected_month === fVal);
+    btn.classList.toggle('active', Boolean(isActive));
+  });
+}
+
 function resetFilters() {
   state.filters.city = 'All';
   state.filters.persona = 'All';
@@ -377,6 +388,7 @@ function resetFilters() {
   elements.monthContainer.style.display = 'none';
   elements.quarterContainer.style.display = 'none';
 
+  syncPresetPills();
   updateActiveFilterChips();
   fetchAnalytics();
 }
@@ -417,31 +429,6 @@ function renderAnalyticsData(data) {
       if (elements.kpiChurn && data.kpis.churn_risk_avg) {
         elements.kpiChurn.textContent = data.kpis.churn_risk_avg.formatted;
         elements.kpiChurnSub.textContent = data.kpis.churn_risk_avg.sub;
-      }
-
-      // Update progress bar widths dynamically
-      const fillRev = document.querySelector('.kpi-card[data-kpi="total_revenue"] .kpi-progress-fill');
-      if (fillRev) fillRev.style.width = '88%';
-
-      const fillOrders = document.querySelector('.kpi-card[data-kpi="total_orders"] .kpi-progress-fill');
-      if (fillOrders) fillOrders.style.width = '82%';
-
-      const fillCust = document.querySelector('.kpi-card[data-kpi="active_customers"] .kpi-progress-fill');
-      if (fillCust) fillCust.style.width = '75%';
-
-      const fillAov = document.querySelector('.kpi-card[data-kpi="avg_order_value"] .kpi-progress-fill');
-      if (fillAov) fillAov.style.width = '68%';
-
-      const fillRepeat = document.querySelector('.kpi-card[data-kpi="repeat_purchase_rate"] .kpi-progress-fill');
-      if (fillRepeat) {
-        const rateVal = parseFloat(data.kpis.repeat_purchase_rate.raw || 65);
-        fillRepeat.style.width = `${Math.min(100, Math.max(10, rateVal))}%`;
-      }
-
-      const fillChurn = document.querySelector('.kpi-card[data-kpi="churn_risk_avg"] .kpi-progress-fill');
-      if (fillChurn) {
-        const churnVal = parseFloat(data.kpis.churn_risk_avg.raw || 55);
-        fillChurn.style.width = `${Math.min(100, Math.max(10, churnVal))}%`;
       }
     }
   } catch (kpiErr) {
@@ -1366,18 +1353,21 @@ function setupEventListeners() {
       state.filters.selected_quarter = 'All Quarters';
     }
 
+    syncPresetPills();
     updateActiveFilterChips();
     fetchAnalytics();
   });
 
   on(elements.filterMonth, 'change', (e) => {
     state.filters.selected_month = e.target.value;
+    syncPresetPills();
     updateActiveFilterChips();
     fetchAnalytics();
   });
 
   on(elements.filterQuarter, 'change', (e) => {
     state.filters.selected_quarter = e.target.value;
+    syncPresetPills();
     updateActiveFilterChips();
     fetchAnalytics();
   });
@@ -1527,11 +1517,6 @@ function setupEventListeners() {
 
 
   // Upload Modal Handlers
-  on(elements.btnOpenUpload, 'click', () => {
-    if (elements.modalUpload) elements.modalUpload.style.display = 'flex';
-    if (elements.uploadStatusMsg) elements.uploadStatusMsg.textContent = '';
-  });
-
   on(elements.btnCloseUpload, 'click', () => {
     if (elements.modalUpload) elements.modalUpload.style.display = 'none';
   });
