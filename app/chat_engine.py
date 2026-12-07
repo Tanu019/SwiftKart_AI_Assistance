@@ -511,36 +511,31 @@ Rules:
             return [
                 "What is the average order frequency for high-churn customers?",
                 "Which city has the highest churn rate?",
-                "How does price sensitivity affect churn risk?",
-                "What retention campaigns are recommended for at-risk personas?"
+                "How does price sensitivity affect churn risk?"
             ]
         elif "revenue" in q_lower or "sales" in q_lower or "city" in q_lower or "aov" in q_lower:
             return [
                 "Which product categories drive the highest margins?",
                 "Show monthly revenue trends across all cities.",
-                "What is the average basket value during festivals?",
-                "Compare repeat purchase rates between top 3 cities."
+                "What is the average basket value during festivals?"
             ]
         elif "satisfaction" in q_lower or "csat" in q_lower or "rating" in q_lower or "delivery" in q_lower:
             return [
                 "How does packing delay impact customer ratings?",
                 "What is the average delivery time by weather condition?",
-                "Which cities experience the highest delivery delays?",
-                "Does refund rate increase with delayed deliveries?"
+                "Which cities experience the highest delivery delays?"
             ]
         elif "product" in q_lower or "margin" in q_lower or "category" in q_lower:
             return [
                 "Which products have high revenue but low margins?",
                 "What are the top 5 organic products by popularity?",
-                "Which categories have the highest repeat purchase rates?",
-                "Show brand distribution for top-rated products."
+                "Which categories have the highest repeat purchase rates?"
             ]
         else:
             return [
                 "Which customer segment generates the most revenue?",
                 "Does surge fee impact order drop-offs?",
-                "What factors correlate most with repeat purchases?",
-                "Show revenue breakdown by payment method."
+                "What factors correlate most with repeat purchases?"
             ]
 
     @staticmethod

@@ -977,7 +977,7 @@ function appendAssistantMessage(data) {
 
 function renderFollowUpChips(chips) {
   elements.followupsChipsList.innerHTML = '';
-  chips.forEach(text => {
+  chips.slice(0, 3).forEach(text => {
     const btn = document.createElement('button');
     btn.className = 'followup-pill-btn';
     btn.textContent = text;
