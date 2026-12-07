@@ -352,7 +352,6 @@ function updateActiveFilterChips() {
     elements.activeFilterChips.appendChild(span);
   };
 
-  addChip(`Role: ${state.role}`);
   if (state.filters.city !== 'All') addChip(`City: ${state.filters.city}`);
   if (state.filters.persona !== 'All') addChip(`Persona: ${state.filters.persona}`);
   if (state.filters.time_filter_type === 'Month' && state.filters.selected_month !== 'All Months') {
