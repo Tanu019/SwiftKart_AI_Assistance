@@ -5,11 +5,11 @@
  */
 
 // Application State
-let initialTheme = 'dark';
+let initialTheme = 'light';
 try {
-  initialTheme = localStorage.getItem('swiftkart_theme') || 'dark';
+  initialTheme = localStorage.getItem('swiftkart_theme') || 'light';
 } catch (e) {
-  initialTheme = 'dark';
+  initialTheme = 'light';
 }
 
 const state = {
