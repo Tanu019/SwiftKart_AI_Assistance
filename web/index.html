@@ -17,7 +17,7 @@
   <!-- Marked.js for AI markdown rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link rel="stylesheet" href="/static/style.css?v=3.7.0">
-  <link rel="stylesheet" href="/static/style.css?v=3.11.0">
+  <link rel="stylesheet" href="/static/style.css?v=3.12.0">
 </head>
 
 <body>
@@ -621,7 +621,10 @@
                 <p class="chat-banner-desc">Natural Language to DuckDB SQL Engine powered by Groq Fast LLM.</p>
               </div>
             </div>
-
+            <div class="chat-status-pill">
+              <span class="status-pulse-dot" aria-hidden="true"></span>
+              <span>Ready</span>
+            </div>
           </div>
 
           <!-- Suggested Starter Prompts Carousel (Clean text, no emojis) -->
@@ -695,7 +698,7 @@
 
           <!-- Dynamic Follow-up Prompt Pills -->
           <div class="chat-followups-container" id="chat-followups-bar" style="display: none;">
-            <span class="followups-label">Recommended Follow-Ups:</span>
+            <span class="followups-label">Follow-Ups</span>
             <div class="followups-chips-list" id="followups-chips-list"></div>
           </div>
 
@@ -760,7 +763,7 @@
   </div>
 
   <script src="/static/app.js?v=3.7.0"></script>
-  <script src="/static/app.js?v=3.11.0"></script>
+  <script src="/static/app.js?v=3.12.0"></script>
 </body>
 
 </html>
