@@ -478,6 +478,8 @@ function renderAnalyticsData(data) {
   }
 }
 
+let analyticsAbortController = null;
+
 async function fetchAnalytics() {
   const payload = {
     role: state.role,
@@ -490,28 +492,48 @@ async function fetchAnalytics() {
 
   const cacheKey = JSON.stringify(payload);
   if (analyticsCache.has(cacheKey)) {
+    if (analyticsAbortController) {
+      analyticsAbortController.abort();
+      analyticsAbortController = null;
+    }
+    state.isLoadingAnalytics = false;
     renderAnalyticsData(analyticsCache.get(cacheKey));
     return;
   }
 
-  if (state.isLoadingAnalytics) return;
+  // Abort any stale in-flight request so rapid filter changes always reflect the latest selection
+  if (analyticsAbortController) {
+    analyticsAbortController.abort();
+  }
+  const controller = new AbortController();
+  analyticsAbortController = controller;
   state.isLoadingAnalytics = true;
+
+  const ledgerEl = document.querySelector('.editorial-data-ledger');
+  if (ledgerEl) ledgerEl.style.opacity = '0.65';
 
   try {
     const res = await fetch('/api/analytics', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
 
     if (!res.ok) throw new Error('Analytics API error');
     const data = await res.json();
+    if (analyticsAbortController !== controller) return;
     analyticsCache.set(cacheKey, data);
     renderAnalyticsData(data);
   } catch (err) {
+    if (err.name === 'AbortError') return;
     console.error('Failed to load analytics:', err);
   } finally {
-    state.isLoadingAnalytics = false;
+    if (analyticsAbortController === controller) {
+      analyticsAbortController = null;
+      state.isLoadingAnalytics = false;
+      if (ledgerEl) ledgerEl.style.opacity = '1';
+    }
   }
 }
 
@@ -1332,12 +1354,16 @@ function setupEventListeners() {
     if (val === 'Month') {
       if (elements.monthContainer) elements.monthContainer.style.display = 'flex';
       if (elements.quarterContainer) elements.quarterContainer.style.display = 'none';
+      if (elements.filterMonth) state.filters.selected_month = elements.filterMonth.value || 'All Months';
     } else if (val === 'Quarter') {
       if (elements.monthContainer) elements.monthContainer.style.display = 'none';
       if (elements.quarterContainer) elements.quarterContainer.style.display = 'flex';
+      if (elements.filterQuarter) state.filters.selected_quarter = elements.filterQuarter.value || 'All Quarters';
     } else {
       if (elements.monthContainer) elements.monthContainer.style.display = 'none';
       if (elements.quarterContainer) elements.quarterContainer.style.display = 'none';
+      state.filters.selected_month = 'All Months';
+      state.filters.selected_quarter = 'All Quarters';
     }
 
     updateActiveFilterChips();
