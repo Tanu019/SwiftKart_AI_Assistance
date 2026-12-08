@@ -16,7 +16,7 @@
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <!-- Marked.js for AI markdown rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="stylesheet" href="/static/style.css?v=4.1.0">
+  <link rel="stylesheet" href="/static/style.css?v=4.2.0">
 </head>
 
 <body>
@@ -58,42 +58,93 @@
 
     <!-- Section 1: Editorial Hero -->
     <section class="landing-hero">
-      <div class="landing-hero-inner">
-        <div class="landing-kicker">
-          <span class="landing-kicker-line" aria-hidden="true"></span>
-          <span>SWIFTKART ENTERPRISE • QUICK-COMMERCE ANALYTICS</span>
+      <div class="landing-hero-grid">
+        <div class="landing-hero-inner">
+          <div class="landing-kicker">
+            <span class="landing-kicker-line" aria-hidden="true"></span>
+            <span>SWIFTKART ENTERPRISE • QUICK-COMMERCE ANALYTICS</span>
+          </div>
+
+          <h1 class="landing-headline">
+            Every minute matters in quick-commerce.<br>
+            <span class="landing-headline-muted">Understand your network better.</span>
+          </h1>
+
+          <p class="landing-subhead">
+            An executive intelligence platform for SwiftKart's 10-metro dark-store operations, customer cohort
+            retention, and real-time DuckDB + AI analytics.
+          </p>
+
+          <div class="landing-cta-group">
+            <button id="btn-enter-dashboard" class="landing-primary-btn">
+              <span>Enter Executive Dashboard</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+
+            <a href="#company-overview" id="btn-scroll-overview" class="landing-secondary-btn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <span>Company &amp; Platform Overview</span>
+            </a>
+          </div>
+
+          <div class="landing-proof-strip">
+            <span><strong>100,000</strong> Audited Orders</span>
+            <span class="proof-dot">•</span>
+            <span><strong>10</strong> Indian Metros</span>
+            <span class="proof-dot">•</span>
+            <span><strong>DuckDB + Groq</strong> AI Engine</span>
+          </div>
         </div>
 
-        <h1 class="landing-headline">
-          Every minute matters in quick-commerce.<br>
-          <span class="landing-headline-muted">Understand your network</span> better.
-        </h1>
+        <!-- Structured Executive Snapshot Panel -->
+        <aside class="landing-snapshot-card" aria-label="SwiftKart Network Snapshot">
+          <div class="snapshot-header">
+            <span class="snapshot-title">NETWORK SNAPSHOT</span>
+            <span class="pulse-status-pill"><span class="status-pulse-dot" aria-hidden="true"></span> LIVE LEDGER</span>
+          </div>
 
-        <p class="landing-subhead">
-          An executive intelligence platform for SwiftKart's 10-metro dark-store operations, customer cohort
-          retention, and real-time DuckDB + AI analytics.
-        </p>
+          <div class="snapshot-hero-metric">
+            <span class="snapshot-metric-label">Gross Turnover Ledger</span>
+            <div class="snapshot-metric-row">
+              <span class="snapshot-metric-val">₹44.54M</span>
+              <span class="stat-delta-chip positive">+14.2% vs prev</span>
+            </div>
+          </div>
 
-        <div class="landing-cta-group">
-          <button id="btn-enter-dashboard" class="landing-primary-btn">
-            <span>Enter Executive Dashboard</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </button>
+          <div class="snapshot-mini-grid">
+            <div class="snapshot-mini-cell">
+              <span class="mini-cell-label">Orders Fulfilled</span>
+              <span class="mini-cell-val">100.0K</span>
+            </div>
+            <div class="snapshot-mini-cell">
+              <span class="mini-cell-label">Active Customers</span>
+              <span class="mini-cell-val">10,000</span>
+            </div>
+            <div class="snapshot-mini-cell">
+              <span class="mini-cell-label">Avg Basket (AOV)</span>
+              <span class="mini-cell-val">₹445.43</span>
+            </div>
+            <div class="snapshot-mini-cell">
+              <span class="mini-cell-label">CSAT Score</span>
+              <span class="mini-cell-val highlight">4.6 / 5.0</span>
+            </div>
+          </div>
 
-          <a href="#company-overview" id="btn-scroll-overview" class="landing-secondary-btn">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
-            <span>Company &amp; Platform Overview</span>
-          </a>
-        </div>
+          <div class="snapshot-footer">
+            <span>50.0% 30-Day Repeat</span>
+            <span class="proof-dot">•</span>
+            <span>55.2% Churn Exposure</span>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -987,7 +1038,7 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=4.1.0"></script>
+  <script src="/static/app.js?v=4.2.0"></script>
 </body>
 
 </html>
