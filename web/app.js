@@ -855,17 +855,19 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, t: 18, b: 56, l: 58, r: 16 },
+      margin: { ...defaults.margin, t: 18, b: 56, l: 72, r: 16 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category',
-        tickangle: -20
+        tickangle: -20,
+        automargin: true
       },
       yaxis: {
         ...defaults.yaxis,
-        title: 'Gross Turnover (INR)',
+        title: { text: 'Gross Turnover (INR)', standoff: 10 },
         tickprefix: '₹',
-        separatethousands: true
+        separatethousands: true,
+        automargin: true
       }
     };
 
@@ -1304,22 +1306,27 @@ async function handleCsvUpload(file) {
 function enterDashboard() {
   if (elements.landingScreen) elements.landingScreen.style.display = 'none';
   if (elements.appShell) elements.appShell.style.display = 'flex';
-  setTimeout(() => {
-    const chartIds = [
-      'chart-orders-trend',
-      'chart-revenue-city',
-      'chart-delivery-sat',
-      'chart-persona-dist',
-      'chart-churn-persona',
-      'chart-category-rev'
-    ];
-    chartIds.forEach(id => {
-      const container = document.getElementById(id);
-      if (container && container.data && typeof Plotly !== 'undefined') {
-        Plotly.Plots.resize(container);
-      }
-    });
-  }, 60);
+  requestAnimationFrame(() => {
+    if (state.lastChartsData) {
+      renderDashboardCharts(state.lastChartsData);
+    }
+    setTimeout(() => {
+      const chartIds = [
+        'chart-orders-trend',
+        'chart-revenue-city',
+        'chart-delivery-sat',
+        'chart-persona-dist',
+        'chart-churn-persona',
+        'chart-category-rev'
+      ];
+      chartIds.forEach(id => {
+        const container = document.getElementById(id);
+        if (container && container.data && typeof Plotly !== 'undefined') {
+          Plotly.Plots.resize(container);
+        }
+      });
+    }, 100);
+  });
 }
 
 function returnToLanding() {
