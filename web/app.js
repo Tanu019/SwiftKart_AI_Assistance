@@ -106,6 +106,14 @@ const elements = {
   themeToggleBtn: document.getElementById('theme-toggle-btn'),
   themeSvgSlot: document.getElementById('theme-svg-slot'),
   themeTextLbl: document.getElementById('theme-text-lbl'),
+  landingScreen: document.getElementById('landing-screen'),
+  appShell: document.getElementById('app-shell'),
+  btnEnterDashboard: document.getElementById('btn-enter-dashboard'),
+  btnEnterTop: document.getElementById('btn-enter-top'),
+  btnLaunchDashboard2: document.getElementById('btn-launch-dashboard-2'),
+  landingThemeBtn: document.getElementById('landing-theme-btn'),
+  landingThemeLbl: document.getElementById('landing-theme-lbl'),
+  brandHomeBtn: document.getElementById('brand-home-btn'),
 
   // Tabs in Left Sidebar
   tabDashboardBtn: document.getElementById('tab-dashboard-btn'),
@@ -194,6 +202,10 @@ function applyTheme(theme) {
   }
   if (lbl) {
     lbl.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+  }
+  const landingLbl = elements.landingThemeLbl || document.getElementById('landing-theme-lbl');
+  if (landingLbl) {
+    landingLbl.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
   }
 
   // Re-render dashboard charts with updated theme palette if data exists
@@ -1272,6 +1284,35 @@ async function handleCsvUpload(file) {
   }
 }
 
+function enterDashboard() {
+  if (elements.landingScreen) elements.landingScreen.style.display = 'none';
+  if (elements.appShell) elements.appShell.style.display = 'flex';
+  setTimeout(() => {
+    const chartIds = [
+      'chart-orders-trend',
+      'chart-revenue-city',
+      'chart-delivery-sat',
+      'chart-persona-dist',
+      'chart-churn-persona',
+      'chart-category-rev'
+    ];
+    chartIds.forEach(id => {
+      const container = document.getElementById(id);
+      if (container && container.data && typeof Plotly !== 'undefined') {
+        Plotly.Plots.resize(container);
+      }
+    });
+  }, 60);
+}
+
+function returnToLanding() {
+  if (elements.appShell) elements.appShell.style.display = 'none';
+  if (elements.landingScreen) {
+    elements.landingScreen.style.display = 'block';
+    elements.landingScreen.scrollTop = 0;
+  }
+}
+
 // -----------------------------------------------------------------------------
 // Event Listeners Setup
 // -----------------------------------------------------------------------------
@@ -1279,6 +1320,19 @@ function setupEventListeners() {
   const on = (el, event, fn) => {
     if (el) el.addEventListener(event, fn);
   };
+
+  // Landing Page Controls
+  on(elements.btnEnterDashboard, 'click', enterDashboard);
+  on(elements.btnEnterTop, 'click', enterDashboard);
+  on(elements.btnLaunchDashboard2, 'click', enterDashboard);
+  on(elements.landingThemeBtn, 'click', toggleTheme);
+  if (elements.brandHomeBtn) {
+    elements.brandHomeBtn.addEventListener('click', (e) => {
+      if (e.target.closest('#sidebar-close-btn')) return;
+      toggleMobileDrawer(false);
+      returnToLanding();
+    });
+  }
 
   // Theme Toggle
   on(elements.themeToggleBtn, 'click', toggleTheme);
