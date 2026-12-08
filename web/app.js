@@ -581,15 +581,21 @@ function renderDashboardCharts(charts) {
   const config = { responsive: true, displayModeBar: false };
 
   const primaryAccent = isDark ? '#E9955B' : '#D97736';
-  const infoAccent = '#557A9A';
-  const successAccent = '#21865A';
-  const warningAccent = '#C68A26';
-  const dangerAccent = '#C84B45';
+  const infoAccent = isDark ? '#60A5FA' : '#2563EB';
+  const successAccent = isDark ? '#34D399' : '#16A34A';
+  const warningAccent = isDark ? '#FBBF24' : '#D97706';
+  const dangerAccent = isDark ? '#F87171' : '#DC2626';
+  const tealAccent = isDark ? '#2DD4BF' : '#0D9488';
 
   const editorialPalette = isDark
-    ? ['#E9955B', '#557A9A', '#21865A', '#C68A26', '#8E9A8E', '#C84B45', '#A1A1AA', '#E9955B', '#557A9A', '#21865A']
-    : ['#C8622A', '#557A9A', '#21865A', '#C68A26', '#78716C', '#C84B45', '#64748B', '#C8622A', '#557A9A', '#21865A'];
-  const mutedBarColor = isDark ? 'rgba(161, 161, 170, 0.35)' : 'rgba(113, 113, 122, 0.28)';
+    ? ['#E9955B', '#60A5FA', '#34D399', '#FBBF24', '#2DD4BF', '#F87171', '#FB923C', '#38BDF8', '#4ADE80', '#94A3B8']
+    : ['#D97736', '#2563EB', '#16A34A', '#D97706', '#0D9488', '#DC2626', '#EA580C', '#0284C7', '#059669', '#475569'];
+
+  const formatShortInr = (v) => {
+    if (v >= 1_000_000) return `₹${(v / 1_000_000).toFixed(2)}M`;
+    if (v >= 1_000) return `₹${(v / 1_000).toFixed(0)}K`;
+    return `₹${Math.round(v)}`;
+  };
 
   // Chart 1: Orders Trend (Monthly / Daily timeline)
   if (charts.orders_trend && charts.orders_trend.records && charts.orders_trend.records.length > 0) {
@@ -598,6 +604,9 @@ function renderDashboardCharts(charts) {
     const yRevenue = records.map(r => r.revenue);
     const yOrders = records.map(r => r.orders);
 
+    let peakIdx = 0;
+    yRevenue.forEach((v, i) => { if (v > yRevenue[peakIdx]) peakIdx = i; });
+
     const trace1 = {
       x: xDates,
       y: yRevenue,
@@ -605,9 +614,13 @@ function renderDashboardCharts(charts) {
       type: 'scatter',
       mode: 'lines+markers',
       fill: 'tozeroy',
-      line: { color: primaryAccent, width: 2.5, shape: 'spline' },
-      marker: { size: 5, color: primaryAccent },
-      fillcolor: isDark ? 'rgba(233, 149, 91, 0.12)' : 'rgba(217, 119, 54, 0.08)',
+      line: { color: primaryAccent, width: 3, shape: 'spline' },
+      marker: {
+        size: yRevenue.map((_, i) => i === peakIdx ? 9 : 5.5),
+        color: yRevenue.map((_, i) => i === peakIdx ? dangerAccent : primaryAccent),
+        line: { width: 1.5, color: isDark ? '#18191C' : '#FFFFFF' }
+      },
+      fillcolor: isDark ? 'rgba(233, 149, 91, 0.16)' : 'rgba(217, 119, 54, 0.12)',
       hovertemplate: '<b>%{x}</b><br>Gross Revenue: ₹%{y:,.0f}<extra></extra>'
     };
 
@@ -618,7 +631,7 @@ function renderDashboardCharts(charts) {
       type: 'bar',
       yaxis: 'y2',
       marker: {
-        color: isDark ? 'rgba(85, 122, 154, 0.45)' : 'rgba(85, 122, 154, 0.35)',
+        color: isDark ? 'rgba(96, 165, 250, 0.38)' : 'rgba(37, 99, 235, 0.24)',
         line: { color: infoAccent, width: 1.2 }
       },
       hovertemplate: '<b>%{x}</b><br>Orders Fulfilled: %{y:,}<extra></extra>'
@@ -626,7 +639,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, t: 32, r: 68, l: 58, b: 38 },
+      margin: { ...defaults.margin, t: 38, r: 68, l: 58, b: 38 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category'
@@ -643,8 +656,26 @@ function renderDashboardCharts(charts) {
         side: 'right',
         automargin: true,
         gridcolor: 'transparent',
-        tickfont: { size: 10, color: isDark ? '#A4AAA4' : '#777B76', family: 'Inter, sans-serif' }
-      }
+        tickfont: { size: 10, color: infoAccent, family: 'Inter, sans-serif' }
+      },
+      annotations: [
+        {
+          x: xDates[peakIdx],
+          y: yRevenue[peakIdx],
+          text: `Peak: ${formatShortInr(yRevenue[peakIdx])}`,
+          showarrow: true,
+          arrowhead: 2,
+          arrowsize: 0.8,
+          arrowcolor: primaryAccent,
+          ax: 0,
+          ay: -24,
+          font: { size: 10.5, weight: 700, color: primaryAccent, family: 'Inter, sans-serif' },
+          bgcolor: isDark ? '#212327' : '#FFFFFF',
+          bordercolor: primaryAccent,
+          borderwidth: 1,
+          borderpad: 3
+        }
+      ]
     };
 
     Plotly.react('chart-orders-trend', [trace1, trace2], layout, config);
@@ -660,12 +691,26 @@ function renderDashboardCharts(charts) {
       Math.round(r.aov || (r.revenue / Math.max(1, r.orders || 1)))
     ]);
 
-    const cityColors = cities.map((_, i) => i < 3 ? primaryAccent : mutedBarColor);
+    const minRev = Math.min(...revenues);
+    const maxRev = Math.max(...revenues);
+    const useFocusedRange = revenues.length > 1 && minRev > 0 && (maxRev / minRev) < 1.35;
+
+    const cityColors = cities.map((_, i) => {
+      if (i === 0) return primaryAccent;
+      if (i <= 2) return warningAccent;
+      if (i <= 5) return tealAccent;
+      return infoAccent;
+    });
+
     const trace = {
       x: cities,
       y: revenues,
       customdata: customData,
       type: 'bar',
+      text: revenues.map(formatShortInr),
+      textposition: 'outside',
+      textfont: { size: 9.5, weight: 700, color: isDark ? '#F4F4F5' : '#18181B', family: 'Inter, sans-serif' },
+      cliponaxis: false,
       marker: {
         color: cityColors,
         line: { width: 1, color: isDark ? '#343B36' : '#E4E2DA' }
@@ -675,7 +720,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, t: 18, b: 54, l: 58, r: 16 },
+      margin: { ...defaults.margin, t: 28, b: 54, l: 58, r: 16 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category',
@@ -685,7 +730,8 @@ function renderDashboardCharts(charts) {
         ...defaults.yaxis,
         title: { text: 'Gross Revenue (INR)', standoff: 8 },
         tickprefix: '₹',
-        separatethousands: true
+        separatethousands: true,
+        ...(useFocusedRange ? { range: [minRev * 0.88, maxRev * 1.05] } : {})
       }
     };
 
@@ -698,6 +744,7 @@ function renderDashboardCharts(charts) {
     const windows = records.map(r => r.delivery_window || (r.delivery_bucket !== undefined ? `${r.delivery_bucket}m` : 'Standard'));
     const satScores = records.map(r => typeof r.avg_sat === 'number' ? Number(r.avg_sat.toFixed(2)) : parseFloat(r.avg_sat || 4));
     const orderCounts = records.map(r => r.orders || 0);
+    const pointColors = satScores.map(s => s >= 4.0 ? successAccent : s >= 3.8 ? warningAccent : dangerAccent);
 
     const traceCsat = {
       x: windows,
@@ -711,26 +758,28 @@ function renderDashboardCharts(charts) {
       textfont: {
         color: isDark ? '#F3F0E9' : '#202321',
         size: 10.5,
+        weight: 700,
         family: 'Inter, sans-serif'
       },
-      line: { color: warningAccent, width: 2.5, shape: 'spline' },
-      marker: { size: 7, color: warningAccent, line: { width: 1.5, color: isDark ? '#202522' : '#FFFFFF' } },
+      line: { color: warningAccent, width: 3, shape: 'spline' },
+      marker: { size: 9, color: pointColors, line: { width: 1.5, color: isDark ? '#202522' : '#FFFFFF' } },
       hovertemplate: '<b>%{x}</b><br>CSAT Score: <b>%{y:.2f} / 5.0</b><br>Order Volume: %{customdata:,}<extra></extra>'
     };
 
     const traceBenchmark = {
       x: windows,
       y: windows.map(() => 4.0),
-      name: 'SLA Benchmark (4.0)',
+      name: 'SLA Target (4.0)',
       type: 'scatter',
       mode: 'lines',
-      line: { dash: 'dash', color: successAccent, width: 1.5 },
+      line: { dash: 'dash', color: successAccent, width: 2 },
       hoverinfo: 'name'
     };
 
+    const avgSatAll = satScores.reduce((a, b) => a + b, 0) / Math.max(1, satScores.length);
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, t: 32, b: 46, l: 54, r: 18 },
+      margin: { ...defaults.margin, t: 34, b: 46, l: 54, r: 18 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category',
@@ -741,7 +790,33 @@ function renderDashboardCharts(charts) {
         title: 'CSAT (1 - 5 Scale)',
         range: [3.2, 4.4],
         dtick: 0.2
-      }
+      },
+      shapes: [
+        {
+          type: 'rect',
+          xref: 'paper',
+          yref: 'y',
+          x0: 0,
+          x1: 1,
+          y0: 4.0,
+          y1: 4.4,
+          fillcolor: isDark ? 'rgba(52, 211, 153, 0.08)' : 'rgba(22, 163, 74, 0.07)',
+          line: { width: 0 },
+          layer: 'below'
+        }
+      ],
+      annotations: [
+        {
+          xref: 'paper',
+          yref: 'y',
+          x: 0.99,
+          y: 4.06,
+          xanchor: 'right',
+          showarrow: false,
+          text: avgSatAll < 4.0 ? 'Healthy SLA Zone (≥ 4.0) • Current CSAT Below Target' : 'Healthy SLA Zone (≥ 4.0)',
+          font: { size: 9.5, weight: 700, color: avgSatAll < 4.0 ? dangerAccent : successAccent }
+        }
+      ]
     };
 
     Plotly.react('chart-delivery-sat', [traceCsat, traceBenchmark], layout, config);
@@ -758,19 +833,21 @@ function renderDashboardCharts(charts) {
       labels: labels,
       values: values,
       type: 'pie',
-      hole: 0.65,
+      hole: 0.62,
       marker: {
-        colors: editorialPalette.slice(0, labels.length)
+        colors: editorialPalette.slice(0, labels.length),
+        line: { width: 2, color: isDark ? '#18191C' : '#FFFFFF' }
       },
       textinfo: 'percent',
       textposition: 'outside',
+      textfont: { size: 10.5, weight: 700, color: isDark ? '#F4F4F5' : '#18181B' },
       automargin: true,
       hovertemplate: '<b>%{label}</b><br>Active Customers: %{value:,}<br>Cohort Share: %{percent}<extra></extra>'
     };
 
     const layout = {
       ...defaults,
-      margin: { t: 24, b: 56, l: 20, r: 20 },
+      margin: { t: 22, b: 56, l: 20, r: 20 },
       showlegend: true,
       legend: {
         orientation: 'h',
@@ -806,7 +883,9 @@ function renderDashboardCharts(charts) {
       type: 'bar',
       orientation: 'h',
       text: churnScores.map(c => `${c}%`),
-      textposition: 'auto',
+      textposition: 'outside',
+      textfont: { size: 10.5, weight: 700, color: isDark ? '#F4F4F5' : '#18181B' },
+      cliponaxis: false,
       marker: {
         color: colors,
         line: { width: 1, color: isDark ? '#343B36' : '#E4E2DA' }
@@ -816,11 +895,11 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, t: 18, b: 42, l: 132, r: 24 },
+      margin: { ...defaults.margin, t: 28, b: 42, l: 132, r: 32 },
       xaxis: {
         ...defaults.xaxis,
         type: 'linear',
-        range: [0, 100],
+        range: [0, 80],
         title: 'Predicted Churn Risk (%)',
         ticksuffix: '%'
       },
@@ -829,7 +908,31 @@ function renderDashboardCharts(charts) {
         type: 'category',
         automargin: true,
         tickfont: { size: 11, color: isDark ? '#F3F0E9' : '#202321', family: 'Inter, sans-serif' }
-      }
+      },
+      shapes: [
+        {
+          type: 'line',
+          xref: 'x',
+          yref: 'paper',
+          x0: 50,
+          x1: 50,
+          y0: 0,
+          y1: 1,
+          line: { color: dangerAccent, width: 1.5, dash: 'dash' }
+        }
+      ],
+      annotations: [
+        {
+          xref: 'x',
+          yref: 'paper',
+          x: 50.5,
+          y: 1.06,
+          xanchor: 'left',
+          showarrow: false,
+          text: '50% High-Risk Threshold',
+          font: { size: 9.5, weight: 700, color: dangerAccent }
+        }
+      ]
     };
 
     Plotly.react('chart-churn-persona', [trace], layout, config);
@@ -841,13 +944,16 @@ function renderDashboardCharts(charts) {
     const categories = records.map(r => r.category || 'General');
     const revenues = records.map(r => r.revenue || 0);
 
-    const catColors = categories.map((_, i) => i < 3 ? primaryAccent : mutedBarColor);
     const trace = {
       x: categories,
       y: revenues,
       type: 'bar',
+      text: revenues.map(formatShortInr),
+      textposition: 'outside',
+      textfont: { size: 10, weight: 700, color: isDark ? '#F4F4F5' : '#18181B', family: 'Inter, sans-serif' },
+      cliponaxis: false,
       marker: {
-        color: catColors,
+        color: editorialPalette.slice(0, categories.length),
         line: { width: 1, color: isDark ? '#343B36' : '#E4E2DA' }
       },
       hovertemplate: '<b>%{x}</b><br>Gross Revenue: ₹%{y:,.0f}<extra></extra>'
@@ -855,7 +961,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, t: 18, b: 56, l: 72, r: 16 },
+      margin: { ...defaults.margin, t: 28, b: 56, l: 72, r: 16 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category',
