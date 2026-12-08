@@ -587,8 +587,9 @@ function renderDashboardCharts(charts) {
   const dangerAccent = '#C84B45';
 
   const editorialPalette = isDark
-    ? ['#E9955B', '#557A9A', '#21865A', '#C68A26', '#7566C8', '#C84B45', '#8E9A8E', '#E9955B', '#557A9A', '#21865A']
-    : ['#D97736', '#557A9A', '#21865A', '#C68A26', '#7566C8', '#C84B45', '#8E9A8E', '#D97736', '#557A9A', '#21865A'];
+    ? ['#E9955B', '#557A9A', '#21865A', '#C68A26', '#8E9A8E', '#C84B45', '#A1A1AA', '#E9955B', '#557A9A', '#21865A']
+    : ['#C8622A', '#557A9A', '#21865A', '#C68A26', '#78716C', '#C84B45', '#64748B', '#C8622A', '#557A9A', '#21865A'];
+  const mutedBarColor = isDark ? 'rgba(161, 161, 170, 0.35)' : 'rgba(113, 113, 122, 0.28)';
 
   // Chart 1: Orders Trend (Monthly / Daily timeline)
   if (charts.orders_trend && charts.orders_trend.records && charts.orders_trend.records.length > 0) {
@@ -625,20 +626,22 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
+      margin: { ...defaults.margin, t: 32, r: 68, l: 58, b: 38 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category'
       },
       yaxis: {
         ...defaults.yaxis,
-        title: 'Gross Revenue (INR)',
+        title: { text: 'Gross Revenue (INR)', standoff: 8 },
         tickprefix: '₹',
         separatethousands: true
       },
       yaxis2: {
-        title: 'Order Volume',
+        title: { text: 'Order Volume', standoff: 10 },
         overlaying: 'y',
         side: 'right',
+        automargin: true,
         gridcolor: 'transparent',
         tickfont: { size: 10, color: isDark ? '#A4AAA4' : '#777B76', family: 'Inter, sans-serif' }
       }
@@ -657,13 +660,14 @@ function renderDashboardCharts(charts) {
       Math.round(r.aov || (r.revenue / Math.max(1, r.orders || 1)))
     ]);
 
+    const cityColors = cities.map((_, i) => i < 3 ? primaryAccent : mutedBarColor);
     const trace = {
       x: cities,
       y: revenues,
       customdata: customData,
       type: 'bar',
       marker: {
-        color: editorialPalette.slice(0, cities.length),
+        color: cityColors,
         line: { width: 1, color: isDark ? '#343B36' : '#E4E2DA' }
       },
       hovertemplate: '<b>%{x}</b><br>Revenue: ₹%{y:,.0f}<br>Orders: %{customdata[0]:,}<br>AOV: ₹%{customdata[1]:,}<extra></extra>'
@@ -671,6 +675,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
+      margin: { ...defaults.margin, t: 18, b: 54, l: 58, r: 16 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category',
@@ -678,7 +683,7 @@ function renderDashboardCharts(charts) {
       },
       yaxis: {
         ...defaults.yaxis,
-        title: 'Gross Revenue (INR)',
+        title: { text: 'Gross Revenue (INR)', standoff: 8 },
         tickprefix: '₹',
         separatethousands: true
       }
@@ -702,7 +707,7 @@ function renderDashboardCharts(charts) {
       type: 'scatter',
       mode: 'lines+markers+text',
       text: satScores.map(s => s.toFixed(2)),
-      textposition: 'top center',
+      textposition: 'bottom center',
       textfont: {
         color: isDark ? '#F3F0E9' : '#202321',
         size: 10.5,
@@ -725,6 +730,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
+      margin: { ...defaults.margin, t: 32, b: 46, l: 54, r: 18 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category',
@@ -733,8 +739,8 @@ function renderDashboardCharts(charts) {
       yaxis: {
         ...defaults.yaxis,
         title: 'CSAT (1 - 5 Scale)',
-        range: [2.5, 5.0],
-        dtick: 0.5
+        range: [3.2, 4.4],
+        dtick: 0.2
       }
     };
 
@@ -764,7 +770,15 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
+      margin: { t: 24, b: 56, l: 20, r: 20 },
       showlegend: true,
+      legend: {
+        orientation: 'h',
+        y: -0.14,
+        x: 0.5,
+        xanchor: 'center',
+        font: { size: 10.5, color: isDark ? '#A4AAA4' : '#52525B' }
+      },
       annotations: [
         {
           font: { size: 14, family: 'Manrope, sans-serif', color: isDark ? '#F3F0E9' : '#202321', weight: 800 },
@@ -802,7 +816,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, l: 120 },
+      margin: { ...defaults.margin, t: 18, b: 42, l: 132, r: 24 },
       xaxis: {
         ...defaults.xaxis,
         type: 'linear',
@@ -813,7 +827,8 @@ function renderDashboardCharts(charts) {
       yaxis: {
         ...defaults.yaxis,
         type: 'category',
-        automargin: true
+        automargin: true,
+        tickfont: { size: 11, color: isDark ? '#F3F0E9' : '#202321', family: 'Inter, sans-serif' }
       }
     };
 
@@ -826,12 +841,13 @@ function renderDashboardCharts(charts) {
     const categories = records.map(r => r.category || 'General');
     const revenues = records.map(r => r.revenue || 0);
 
+    const catColors = categories.map((_, i) => i < 3 ? primaryAccent : mutedBarColor);
     const trace = {
       x: categories,
       y: revenues,
       type: 'bar',
       marker: {
-        color: editorialPalette.slice(0, categories.length),
+        color: catColors,
         line: { width: 1, color: isDark ? '#343B36' : '#E4E2DA' }
       },
       hovertemplate: '<b>%{x}</b><br>Gross Revenue: ₹%{y:,.0f}<extra></extra>'
@@ -839,6 +855,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
+      margin: { ...defaults.margin, t: 18, b: 56, l: 58, r: 16 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category',

@@ -1185,11 +1185,11 @@ body {
 }
 
 .split-60-40 {
-  grid-template-columns: 59% 41%;
+  grid-template-columns: 59fr 41fr;
 }
 
 .split-40-60 {
-  grid-template-columns: 41% 59%;
+  grid-template-columns: 41fr 59fr;
 }
 
 /* -----------------------------------------------------------------------------
