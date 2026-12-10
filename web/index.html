@@ -19,7 +19,7 @@
   </noscript>
   <!-- Marked.js for AI markdown rendering (deferred) -->
   <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="stylesheet" href="/static/style.css?v=4.7.0">
+  <link rel="stylesheet" href="/static/style.css?v=4.8.0">
 </head>
 
 <body>
@@ -615,32 +615,25 @@
             </button>
           </div>
 
-          <div class="dispatch-grid">
-            <!-- Lead Intelligence Alert (Asymmetric Prominence) -->
-            <div class="dispatch-lead-column">
-              <div class="dispatch-badge-row">
-                <span class="dispatch-indicator danger">CRITICAL ATTENTION</span>
-              </div>
-              <h3 class="dispatch-lead-title">Cohort Attrition Alert</h3>
-              <p id="briefing-attention" class="dispatch-lead-prose">Loading AI executive insights...</p>
+          <div class="dispatch-grid-4col">
+            <div class="dispatch-brief-cell danger-cell">
+              <span class="dispatch-indicator danger">CRITICAL ATTENTION</span>
+              <p id="briefing-attention" class="dispatch-cell-prose">Loading AI executive insights...</p>
             </div>
 
-            <!-- Structured Intelligence Briefs (Integrated Ledger) -->
-            <div class="dispatch-ledger-column">
-              <div class="ledger-story-block">
-                <span class="dispatch-indicator warning">WATCHLIST TREND</span>
-                <p id="briefing-watch" class="ledger-prose">Loading watchlist...</p>
-              </div>
+            <div class="dispatch-brief-cell warning-cell">
+              <span class="dispatch-indicator warning">WATCHLIST TREND</span>
+              <p id="briefing-watch" class="dispatch-cell-prose">Loading watchlist...</p>
+            </div>
 
-              <div class="ledger-story-block">
-                <span class="dispatch-indicator success">PERFORMANCE MILESTONE</span>
-                <p id="briefing-positive" class="ledger-prose">Loading positives...</p>
-              </div>
+            <div class="dispatch-brief-cell success-cell">
+              <span class="dispatch-indicator success">PERFORMANCE MILESTONE</span>
+              <p id="briefing-positive" class="dispatch-cell-prose">Loading positives...</p>
+            </div>
 
-              <div class="ledger-story-block">
-                <span class="dispatch-indicator info">STRATEGIC DIRECTIVE</span>
-                <p id="briefing-priority" class="ledger-prose">Loading strategic priorities...</p>
-              </div>
+            <div class="dispatch-brief-cell info-cell">
+              <span class="dispatch-indicator info">STRATEGIC DIRECTIVE</span>
+              <p id="briefing-priority" class="dispatch-cell-prose">Loading strategic priorities...</p>
             </div>
           </div>
         </section>
@@ -1032,7 +1025,7 @@
     </div>
   </div>
 
-  <script defer src="/static/app.js?v=4.7.0"></script>
+  <script defer src="/static/app.js?v=4.8.0"></script>
 </body>
 
 </html>

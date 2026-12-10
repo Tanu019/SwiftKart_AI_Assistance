@@ -753,16 +753,15 @@ body {
 }
 
 /* -----------------------------------------------------------------------------
-   2. Cohesive Editorial Intelligence Dispatch (Not 4 Cards)
+   2. Cohesive Editorial Intelligence Dispatch (4-Column Hairline Brief Strip)
    ----------------------------------------------------------------------------- */
 .editorial-briefing-dispatch {
   background-color: var(--surface-primary);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  padding: 0.85rem 1.1rem;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   box-shadow: var(--shadow-subtle);
 }
 
@@ -770,8 +769,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.6rem;
+  padding: 0.65rem 1.15rem;
   border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--surface-primary);
 }
 
 .dispatch-masthead-label {
@@ -825,30 +825,32 @@ body {
   color: #FFFFFF;
 }
 
-/* Dispatch Body: Asymmetric Editorial Split */
-.dispatch-grid {
+/* Dispatch Body: 4-Column Hairline Strip */
+.dispatch-grid-4col {
   display: grid;
-  grid-template-columns: 42% 58%;
-  gap: 1.1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.dispatch-lead-column {
+.dispatch-brief-cell {
+  padding: 0.85rem 1.15rem;
+  border-right: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.55rem;
-  padding-right: 1.5rem;
-  border-right: 1px solid var(--border-hairline);
+  gap: 0.45rem;
+}
+
+.dispatch-brief-cell:last-child {
+  border-right: none;
 }
 
 .dispatch-indicator {
   display: inline-flex;
   align-items: center;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  padding: 0.15rem 0.45rem;
+  padding: 0.16rem 0.45rem;
   border-radius: var(--radius-xs);
   width: fit-content;
 }
@@ -870,45 +872,10 @@ body {
   color: var(--semantic-info);
 }
 
-.dispatch-lead-title {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  line-height: 1.3;
-}
-
-.dispatch-lead-prose {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
-.dispatch-ledger-column {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.85rem;
-}
-
-.ledger-story-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.ledger-story-block:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.ledger-prose {
+.dispatch-cell-prose {
   font-size: 0.8rem;
   color: var(--text-primary);
-  line-height: 1.5;
+  line-height: 1.48;
 }
 
 /* -----------------------------------------------------------------------------
@@ -1886,13 +1853,13 @@ body {
   .split-40-60 {
     grid-template-columns: 1fr;
   }
-  .dispatch-grid {
-    grid-template-columns: 1fr;
+  .dispatch-grid-4col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .dispatch-lead-column {
-    padding-right: 0;
+  .dispatch-brief-cell:nth-child(2n) {
     border-right: none;
-    padding-bottom: 1.25rem;
+  }
+  .dispatch-brief-cell:nth-child(-n+2) {
     border-bottom: 1px solid var(--border-hairline);
   }
 }
@@ -2205,14 +2172,15 @@ body {
 
   /* Executive Briefing Dispatch on Mobile */
   .editorial-briefing-dispatch {
-    padding: 1.1rem 0.9rem;
-    gap: 1rem;
+    padding: 0;
+    gap: 0;
   }
 
   .dispatch-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: 0.65rem;
+    padding: 0.75rem 0.9rem;
   }
 
   .dispatch-masthead-label {
@@ -2224,26 +2192,25 @@ body {
   .dispatch-synthesize-btn {
     width: 100%;
     justify-content: center;
-    height: 34px;
+    height: 32px;
   }
 
-  .dispatch-lead-column {
-    padding-right: 0;
+  .dispatch-grid-4col {
+    grid-template-columns: 1fr;
+  }
+
+  .dispatch-brief-cell {
     border-right: none;
-    padding-bottom: 1rem;
     border-bottom: 1px solid var(--border-hairline);
+    padding: 0.75rem 0.9rem;
   }
 
-  .dispatch-lead-title {
-    font-size: 1.05rem;
+  .dispatch-brief-cell:last-child {
+    border-bottom: none;
   }
 
-  .dispatch-lead-prose {
-    font-size: 0.82rem;
-  }
-
-  .ledger-prose {
-    font-size: 0.8rem;
+  .dispatch-cell-prose {
+    font-size: 0.78rem;
   }
 
   /* Performance Ledger on Mobile */
