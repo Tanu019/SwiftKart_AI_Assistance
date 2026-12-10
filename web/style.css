@@ -2557,7 +2557,7 @@ body {
 }
 
 .landing-headline-muted {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 700;
 }
 
@@ -2967,6 +2967,12 @@ body {
   line-height: 1.5;
   color: var(--text-secondary);
   margin-top: 0.15rem;
+}
+
+[data-theme="light"] .landing-kicker,
+[data-theme="light"] .landing-card-tag,
+[data-theme="light"] .landing-brand-sub {
+  color: #A94E1D;
 }
 
 /* Responsive Landing Page */

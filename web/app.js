@@ -569,11 +569,34 @@ function getPlotlyLayoutDefaults() {
   };
 }
 
+let plotlyLoadPromise = null;
+
+function ensurePlotlyLoaded() {
+  if (typeof Plotly !== 'undefined') return Promise.resolve();
+  if (plotlyLoadPromise) return plotlyLoadPromise;
+
+  plotlyLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = (err) => {
+      plotlyLoadPromise = null;
+      reject(err);
+    };
+    document.head.appendChild(script);
+  });
+  return plotlyLoadPromise;
+}
+
 function renderDashboardCharts(charts) {
   if (!charts) return;
+  const appShell = elements.appShell || document.getElementById('app-shell');
+  if (appShell && appShell.style.display === 'none') {
+    return;
+  }
   if (typeof Plotly === 'undefined') {
-    console.warn('Plotly is not loaded yet, retrying in 250ms...');
-    setTimeout(() => renderDashboardCharts(charts), 250);
+    ensurePlotlyLoaded().then(() => renderDashboardCharts(charts)).catch(() => {});
     return;
   }
   const defaults = getPlotlyLayoutDefaults();
@@ -1107,7 +1130,9 @@ function appendAssistantMessage(data) {
       plot_bgcolor: 'rgba(0,0,0,0)',
       font: { color: state.theme === 'dark' ? '#94A3B8' : '#475569' }
     };
-    Plotly.newPlot(chartContainerId, data.figure.data, layout, { responsive: true, displayModeBar: false });
+    ensurePlotlyLoaded().then(() => {
+      Plotly.newPlot(chartContainerId, data.figure.data, layout, { responsive: true, displayModeBar: false });
+    }).catch(() => {});
   }
 
   // Render Follow-up Chips
@@ -1410,35 +1435,47 @@ async function handleCsvUpload(file) {
 }
 
 function enterDashboard() {
-  if (elements.landingScreen) elements.landingScreen.style.display = 'none';
-  if (elements.appShell) elements.appShell.style.display = 'flex';
-  requestAnimationFrame(() => {
-    if (state.lastChartsData) {
-      renderDashboardCharts(state.lastChartsData);
-    }
-    setTimeout(() => {
-      const chartIds = [
-        'chart-orders-trend',
-        'chart-revenue-city',
-        'chart-delivery-sat',
-        'chart-persona-dist',
-        'chart-churn-persona',
-        'chart-category-rev'
-      ];
-      chartIds.forEach(id => {
-        const container = document.getElementById(id);
-        if (container && container.data && typeof Plotly !== 'undefined') {
-          Plotly.Plots.resize(container);
-        }
-      });
-    }, 100);
-  });
+  if (elements.landingScreen) {
+    elements.landingScreen.style.display = 'none';
+    elements.landingScreen.setAttribute('aria-hidden', 'true');
+  }
+  if (elements.appShell) {
+    elements.appShell.style.display = 'flex';
+    elements.appShell.removeAttribute('aria-hidden');
+  }
+  ensurePlotlyLoaded().then(() => {
+    requestAnimationFrame(() => {
+      if (state.lastChartsData) {
+        renderDashboardCharts(state.lastChartsData);
+      }
+      setTimeout(() => {
+        const chartIds = [
+          'chart-orders-trend',
+          'chart-revenue-city',
+          'chart-delivery-sat',
+          'chart-persona-dist',
+          'chart-churn-persona',
+          'chart-category-rev'
+        ];
+        chartIds.forEach(id => {
+          const container = document.getElementById(id);
+          if (container && container.data && typeof Plotly !== 'undefined') {
+            Plotly.Plots.resize(container);
+          }
+        });
+      }, 100);
+    });
+  }).catch(() => {});
 }
 
 function returnToLanding() {
-  if (elements.appShell) elements.appShell.style.display = 'none';
+  if (elements.appShell) {
+    elements.appShell.style.display = 'none';
+    elements.appShell.setAttribute('aria-hidden', 'true');
+  }
   if (elements.landingScreen) {
     elements.landingScreen.style.display = 'block';
+    elements.landingScreen.removeAttribute('aria-hidden');
     elements.landingScreen.scrollTop = 0;
   }
 }
@@ -1455,6 +1492,10 @@ function setupEventListeners() {
   on(elements.btnEnterDashboard, 'click', enterDashboard);
   on(elements.btnEnterTop, 'click', enterDashboard);
   on(elements.btnLaunchDashboard2, 'click', enterDashboard);
+  [elements.btnEnterDashboard, elements.btnEnterTop, elements.btnLaunchDashboard2].forEach(btn => {
+    on(btn, 'mouseenter', () => ensurePlotlyLoaded().catch(() => {}));
+    on(btn, 'touchstart', () => ensurePlotlyLoaded().catch(() => {}));
+  });
   on(elements.landingThemeBtn, 'click', toggleTheme);
   if (elements.brandHomeBtn) {
     elements.brandHomeBtn.addEventListener('click', (e) => {
@@ -1786,15 +1827,23 @@ function initApp() {
   } catch (err) {
     console.error('setupEventListeners error:', err);
   }
-  try {
-    initFilters();
-  } catch (err) {
-    console.error('initFilters error:', err);
-  }
-  try {
-    fetchAnalytics();
-  } catch (err) {
-    console.error('fetchAnalytics error:', err);
+  // Defer background data hydration until after first paint so landing page paints immediately
+  const hydrate = () => {
+    try {
+      initFilters();
+    } catch (err) {
+      console.error('initFilters error:', err);
+    }
+    try {
+      fetchAnalytics();
+    } catch (err) {
+      console.error('fetchAnalytics error:', err);
+    }
+  };
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(hydrate, { timeout: 800 });
+  } else {
+    setTimeout(hydrate, 150);
   }
 }
 
