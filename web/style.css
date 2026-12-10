@@ -924,18 +924,18 @@ body {
   overflow: hidden;
 }
 
-/* Tier 1: Hero Financial Anchors (Asymmetric 60/40 Split) */
+/* Tier 1: Hero Financial Anchors (Balanced 50/50 Split) */
 .ledger-hero-tier {
   display: grid;
-  grid-template-columns: 60% 40%;
+  grid-template-columns: 1fr 1fr;
   border-bottom: 1px solid var(--border-hairline);
 }
 
 .hero-stat-block {
-  padding: 1.75rem 2rem;
+  padding: 1rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.45rem;
   position: relative;
 }
 
@@ -947,57 +947,58 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .stat-editorial-label {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
-.kpi-ai-trigger {
+.kpi-ai-trigger,
+.kpi-ai-trigger-mini {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  background: none;
-  border: none;
+  gap: 0.25rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
   color: var(--accent-terracotta);
   font-family: var(--font-body);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
+  padding: 0.12rem 0.4rem;
   cursor: pointer;
-  transition: opacity var(--transition-fast);
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.kpi-ai-trigger:hover {
-  opacity: 0.8;
+.kpi-ai-trigger:hover,
+.kpi-ai-trigger-mini:hover {
+  background-color: var(--accent-terracotta-subtle);
+  border-color: var(--accent-terracotta-border);
 }
 
 .hero-stat-display {
   display: flex;
-  align-items: baseline;
-  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-.hero-primary .hero-numerical-value {
-  font-family: var(--font-heading);
-  font-size: 2.85rem; /* 46px Commanding Editorial Presence */
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--text-primary);
-  line-height: 1;
-}
-
+.hero-primary .hero-numerical-value,
 .hero-secondary .hero-numerical-value {
-  font-family: var(--font-heading);
-  font-size: 2.35rem; /* 38px Volume Presence */
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-family: var(--font-body);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
-  line-height: 1;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-delta-chip {
@@ -1005,7 +1006,7 @@ body {
   align-items: center;
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-full);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
@@ -1022,22 +1023,23 @@ body {
 
 .stat-caption {
   font-size: 0.78rem;
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 /* Tier 2: Four-Column Multi-Metric Ledger (Swiss Hairline Columns) */
 .ledger-sub-tier {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background-color: var(--surface-primary);
 }
 
 .sub-stat-unit {
-  padding: 1.25rem 1.5rem;
+  padding: 0.9rem 1.15rem;
   border-right: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .sub-stat-unit:last-child {
@@ -1048,45 +1050,31 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.4rem;
 }
 
 .sub-stat-label {
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.kpi-ai-trigger-mini {
-  background: none;
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-xs);
-  color: var(--text-muted);
-  font-size: 0.62rem;
-  font-weight: 700;
-  padding: 0.1rem 0.35rem;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.kpi-ai-trigger-mini:hover {
-  color: var(--accent-terracotta);
-  border-color: var(--accent-terracotta);
+  color: var(--text-secondary);
 }
 
 .sub-stat-value {
-  font-family: var(--font-heading);
-  font-size: 1.65rem;
+  font-family: var(--font-body);
+  font-size: 1.32rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  line-height: 1.1;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 
 .sub-stat-caption {
-  font-size: 0.74rem;
-  color: var(--text-secondary);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
 }
 
 .alert-stat .text-danger {
@@ -2260,16 +2248,13 @@ body {
 
   /* Performance Ledger on Mobile */
   .hero-stat-block {
-    padding: 1.25rem 1rem;
-    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    gap: 0.4rem;
   }
 
-  .hero-primary .hero-numerical-value {
-    font-size: 2rem;
-  }
-
+  .hero-primary .hero-numerical-value,
   .hero-secondary .hero-numerical-value {
-    font-size: 1.65rem;
+    font-size: 1.5rem;
   }
 
   .stat-caption {
@@ -2277,11 +2262,11 @@ body {
   }
 
   .sub-stat-unit {
-    padding: 1rem 0.9rem;
+    padding: 0.85rem 0.95rem;
   }
 
   .sub-stat-value {
-    font-size: 1.4rem;
+    font-size: 1.2rem;
   }
 
   /* Charts on Mobile: Zero horizontal blowout */
