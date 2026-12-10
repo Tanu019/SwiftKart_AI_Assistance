@@ -114,6 +114,7 @@ const elements = {
   landingThemeBtn: document.getElementById('landing-theme-btn'),
   landingThemeLbl: document.getElementById('landing-theme-lbl'),
   brandHomeBtn: document.getElementById('brand-home-btn'),
+  mobileBrandHomeBtn: document.getElementById('mobile-brand-home-btn'),
 
   // Tabs in Left Sidebar
   tabDashboardBtn: document.getElementById('tab-dashboard-btn'),
@@ -601,6 +602,7 @@ function renderDashboardCharts(charts) {
   }
   const defaults = getPlotlyLayoutDefaults();
   const isDark = state.theme === 'dark';
+  const isMobile = window.innerWidth <= 600;
   const config = { responsive: true, displayModeBar: false };
 
   const primaryAccent = isDark ? '#E9955B' : '#D97736';
@@ -662,7 +664,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, t: 38, r: 68, l: 58, b: 38 },
+      margin: { ...defaults.margin, t: 38, r: isMobile ? 46 : 68, l: isMobile ? 46 : 58, b: 38 },
       xaxis: {
         ...defaults.xaxis,
         type: 'category'
@@ -730,8 +732,8 @@ function renderDashboardCharts(charts) {
       y: revenues,
       customdata: customData,
       type: 'bar',
-      text: revenues.map(formatShortInr),
-      textposition: 'outside',
+      text: isMobile ? undefined : revenues.map(formatShortInr),
+      textposition: isMobile ? 'none' : 'outside',
       textfont: { size: 9.5, weight: 700, color: isDark ? '#F4F4F5' : '#18181B', family: 'Inter, sans-serif' },
       cliponaxis: false,
       marker: {
@@ -918,7 +920,7 @@ function renderDashboardCharts(charts) {
 
     const layout = {
       ...defaults,
-      margin: { ...defaults.margin, t: 28, b: 42, l: 132, r: 32 },
+      margin: { ...defaults.margin, t: 28, b: 42, l: isMobile ? 105 : 132, r: isMobile ? 28 : 32 },
       xaxis: {
         ...defaults.xaxis,
         type: 'linear',
@@ -971,8 +973,8 @@ function renderDashboardCharts(charts) {
       x: categories,
       y: revenues,
       type: 'bar',
-      text: revenues.map(formatShortInr),
-      textposition: 'outside',
+      text: isMobile ? undefined : revenues.map(formatShortInr),
+      textposition: isMobile ? 'none' : 'outside',
       textfont: { size: 10, weight: 700, color: isDark ? '#F4F4F5' : '#18181B', family: 'Inter, sans-serif' },
       cliponaxis: false,
       marker: {
@@ -1504,6 +1506,10 @@ function setupEventListeners() {
       returnToLanding();
     });
   }
+  on(elements.mobileBrandHomeBtn, 'click', () => {
+    toggleMobileDrawer(false);
+    returnToLanding();
+  });
 
   // Theme Toggle
   on(elements.themeToggleBtn, 'click', toggleTheme);
